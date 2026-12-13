@@ -1,0 +1,17 @@
+Nex Blockchain - OxaPay Campaign Points update
+
+Changes:
+- OxaPay invoice creation keeps fee_paid_by_payer set to 0, so the payer is not charged a separate processing fee. The merchant settlement bears OxaPay's fee.
+- The backend validates OxaPay's successful response and only stores a valid HTTPS payment_url.
+- The Pay with OxaPay action now validates the URL, prefers Telegram WebApp.openLink, and falls back to opening the payment page in the Mini App webview if the Telegram client silently ignores the open request.
+- Campaign checkout explains the payer-fee arrangement.
+- Refreshed app-wide buttons with brighter gradients, hover/press feedback, focus styles, and disabled states.
+
+Validation performed:
+- JavaScript syntax checks passed for all server and frontend JavaScript files.
+
+Deployment notes:
+- Deploy the updated project and restart the Node server.
+- Ensure PUBLIC_URL is the public HTTPS base URL and the OxaPay webhook URL is reachable at /oxapay/webhook.
+- Keep the OxaPay Merchant API Key only in the server/admin settings; never put it in frontend code.
+- A live payment and Telegram broadcast cannot be fully verified without the deployed environment and credentials.
