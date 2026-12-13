@@ -14,7 +14,7 @@ export default{async render(el,{go}){
    <header class="hero nb-home-hero">
     <div class="nb-brand">
      <div class="nb-brand-avatar">${avatarHTML(u,name)}</div>
-     <div class="nb-brand-copy"><div class="nb-brand-title">Nex Blockchain <span class="nb-online"><i></i> Online</span></div>
+     <div class="nb-brand-copy"><div class="nb-brand-title">NexBit <span class="nb-online"><i></i> Online</span></div>
       <small>@${esc(u.username||"NexBitBot")}</small><b class="nb-tagline">Earn · Withdraw · Get BNB 🚀</b>
      </div>
      <div class="nb-coin-art" aria-hidden="true">🪙</div>
@@ -24,7 +24,7 @@ export default{async render(el,{go}){
     <section class="nb-balance">
      <div class="nb-balance-top"><span class="nb-gem">💎</span><span>Your Balance</span></div>
      <div class="nb-balance-main"><strong>${balance}</strong><i>NXB</i><button class="nb-withdraw" data-go="withdrawal">${icons.transfer}<span>Withdraw</span><b>›</b></button></div>
-     <div class="nb-balance-usd"><span>↗</span> ≈ $${(Number(me.balance||0)*0.0001).toFixed(2)} USD</div>
+     <div class="nb-balance-usd"><span>↗</span> ≈ ${Number(me.bnb_balance||0).toFixed(4)} BNB</div>
      <small class="nb-bnb-note">${bnb} BNB available</small>
     </section>
     ${admin}

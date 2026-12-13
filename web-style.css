@@ -596,3 +596,70 @@ html,body{background:#edf3fc;color:var(--nex-ink)}
 .receipt-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 17px 17px}.receipt-step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;font-size:10px;color:#53627a}.receipt-step i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#eaf1ff;color:#286bd2}.receipt-step i.done{background:#20b77a;color:white}.receipt-step i.wait{background:#fff2d6;color:#a97808}.receipt-step b{font-size:10px;line-height:1.3}
 .receipt-detail{margin:0 17px 10px;padding:12px 13px;border-radius:13px;background:#f2f6fd;border:1px solid #e1eaf7;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px}.receipt-detail span{color:#77849a;flex:none}.receipt-detail b{font-size:11px;text-align:right;overflow-wrap:anywhere;color:#243b61}.receipt-detail.hash{display:block}.receipt-detail.hash b{display:block;text-align:left;margin-top:6px;font-family:ui-monospace,monospace;font-size:10px}.receipt-note{margin:0 17px 10px;padding:10px;border-radius:12px;background:#fff5dc;color:#8a650b;font-size:11px}.receipt-close-btn{display:block;width:calc(100% - 34px);margin:14px 17px 17px!important;background:linear-gradient(110deg,#2d7df0,#1755bd)!important;border-radius:13px!important}
 @media(max-width:390px){.receipt-overlay{padding:10px}.bnb-receipt{border-radius:20px}.receipt-main{padding-top:18px}.receipt-amount{font-size:28px}.receipt-detail{margin-left:12px;margin-right:12px}.receipt-close-btn{width:calc(100% - 24px);margin-left:12px!important;margin-right:12px!important}}
+
+/* ===== NexBit neon-purple premium theme (campaign pages intentionally excluded) ===== */
+:root{--nex-bg:#05030b;--nex-panel:#10091d;--nex-panel2:#180b2b;--nex-purple:#8d18ff;--nex-purple2:#c34cff;--nex-gold:#ffd34e;--nex-text:#f8f2ff;--nex-muted:#b8a8cb;--nex-line:rgba(180,105,255,.32)}
+html,body{background:var(--nex-bg);color:var(--nex-text)}
+.page:not(.campaign-page){background:linear-gradient(180deg,#070411 0,#070411 112px,#05030b 112px,#05030b 100%);color:var(--nex-text)}
+.page:not(.campaign-page) .top{background:linear-gradient(135deg,#0c0718,#05030b);color:#fff;border-bottom:1px solid rgba(171,75,255,.2)}
+.page:not(.campaign-page) .top h1{color:#fff}.page:not(.campaign-page) .top p,.page:not(.campaign-page) .top small{color:#b9a5d1}
+.page:not(.campaign-page) .page-back{background:linear-gradient(145deg,#241039,#0c0716);color:#fff;border:1px solid #a743ff;box-shadow:0 0 13px #8d18ff66}
+.page:not(.campaign-page) .body{color:var(--nex-text)}
+.page:not(.campaign-page) .card,.page:not(.campaign-page) .feature,.page:not(.campaign-page) .profilecard,.page:not(.campaign-page) .convertbox,.page:not(.campaign-page) .info,.page:not(.campaign-page) .history-detail{background:radial-gradient(circle at 0 0,rgba(116,25,190,.18),transparent 48%),linear-gradient(145deg,#171022,#090611 78%);color:#f8f2ff;border:1px solid var(--nex-line);border-radius:18px;box-shadow:inset 0 0 16px rgba(155,42,255,.08),0 0 13px rgba(123,23,213,.12),0 8px 24px #0008}
+.page:not(.campaign-page) .card b,.page:not(.campaign-page) .card label,.page:not(.campaign-page) .sectionhead,.page:not(.campaign-page) .hist-title,.page:not(.campaign-page) .stat b,.page:not(.campaign-page) .row b{color:#fff}
+.page:not(.campaign-page) .hint,.page:not(.campaign-page) .card .hint,.page:not(.campaign-page) .card small,.page:not(.campaign-page) .row span,.page:not(.campaign-page) .txrow small,.page:not(.campaign-page) .listcard span,.page:not(.campaign-page) .settings-list span{color:var(--nex-muted)}
+.page:not(.campaign-page) .card input,.page:not(.campaign-page) .card textarea,.page:not(.campaign-page) .card select,.page:not(.campaign-page) input,.page:not(.campaign-page) textarea,.page:not(.campaign-page) select{border:1px solid rgba(176,94,255,.4);border-radius:12px;background:#090611;color:#fff;outline:none}
+.page:not(.campaign-page) .card input:focus,.page:not(.campaign-page) .card textarea:focus,.page:not(.campaign-page) .card select:focus{border-color:#d18aff;box-shadow:0 0 0 3px rgba(141,24,255,.2),0 0 14px #8d18ff55}
+.page:not(.campaign-page) .btn,.page:not(.campaign-page) button.btn{background:linear-gradient(105deg,#5700b9,#a000ff 52%,#6900d8);color:#fff;border:1px solid #d17aff;border-radius:13px;font-weight:850;box-shadow:0 0 7px #9c26ff99,0 0 17px #8500ff66,inset 0 1px 0 #ffffff66;text-shadow:0 1px 3px #270044;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+.page:not(.campaign-page) .btn:active,.page:not(.campaign-page) button:active{transform:scale(.975);filter:brightness(1.18)}
+.page:not(.campaign-page) .btn.ghost{background:linear-gradient(145deg,#211332,#10091c);color:#e9ceff;border:1px solid #8140b7;box-shadow:0 0 10px #8d18ff33}
+.page:not(.campaign-page) .btn.danger{background:linear-gradient(135deg,#5c1028,#250713);color:#ffdce5;border-color:#a83b61;box-shadow:0 0 12px #ff245533}
+.page:not(.campaign-page) .tabs,.page:not(.campaign-page) .tabs2,.page:not(.campaign-page) .leader-tabs{background:#0a0612;border:1px solid var(--nex-line);border-radius:14px}
+.page:not(.campaign-page) .tabs .tab,.page:not(.campaign-page) .tabs2 button,.page:not(.campaign-page) .leader-tabs button{background:transparent;border:1px solid transparent;color:#b9a5d1}
+.page:not(.campaign-page) .tabs .tab.on,.page:not(.campaign-page) .tabs2 button.active,.page:not(.campaign-page) .leader-tabs button.on{background:linear-gradient(105deg,#6200c8,#a000ff);color:#fff;border-color:#c875ff;box-shadow:0 0 12px #8d18ff66,inset 0 1px #ffffff55}
+.page:not(.campaign-page) .walletbalance,.page:not(.campaign-page) .balance{background:radial-gradient(circle at 90% 100%,#5100a0 0,transparent 42%),linear-gradient(145deg,#1b0b32,#080511);color:#fff;border:1px solid #b44dff;box-shadow:0 0 15px #8d18ff66,0 10px 26px #0009}
+.page:not(.campaign-page) .walletbalance small,.page:not(.campaign-page) .walletbalance span{color:#cbb6e3}.page:not(.campaign-page) .walletbalance strong{color:#fff}
+.page:not(.campaign-page) .walletaddr,.page:not(.campaign-page) .link,.page:not(.campaign-page) .row,.page:not(.campaign-page) .txrow,.page:not(.campaign-page) .history-row,.page:not(.campaign-page) .listcard>div{border-color:rgba(180,105,255,.22)}
+.page:not(.campaign-page) .walletaddr,.page:not(.campaign-page) .link{background:#0b0713;color:#e8d9f7}
+.page:not(.campaign-page) .bottom{background:rgba(9,5,17,.97);border:1px solid #512579;border-bottom:0;box-shadow:0 -7px 25px #7900c944}
+.page:not(.campaign-page) .bottom button{color:#a995c2}.page:not(.campaign-page) .bottom button.on{color:#edbaff;text-shadow:0 0 10px #b000ff}
+.page:not(.campaign-page) .txicon,.page:not(.campaign-page) .history-detail .detail-icon,.page:not(.campaign-page) .rewardcard .ic{background:linear-gradient(145deg,#321052,#130820);color:#dba7ff;border:1px solid #8c3cc5;box-shadow:0 0 10px #8d18ff44}
+.page:not(.campaign-page) .progress{background:#261533}.page:not(.campaign-page) .progress span{background:linear-gradient(90deg,#7900e8,#d35bff);box-shadow:0 0 9px #a000ff}
+.page:not(.campaign-page) .info{color:#d8c6e9}.page:not(.campaign-page) .badge.b-ok{background:#103322;color:#61f0a1}.page:not(.campaign-page) .badge.b-pend{background:#392b0c;color:#ffdc77}.page:not(.campaign-page) .badge.b-err{background:#3a101d;color:#ff91a8}
+.nb-home{background:#05030b}.nb-home-hero{background:radial-gradient(circle at 88% 30%,#32005d 0,transparent 35%),linear-gradient(135deg,#080411,#030208);border-bottom:1px solid #8e24d5}
+.nb-brand-title{color:#fff}.nb-brand-copy>small{color:#c7b2df}.nb-brand-copy .nb-tagline{color:#ce7aff}
+.nb-balance{background:radial-gradient(circle at 100% 100%,#5b00b5 0,transparent 45%),linear-gradient(145deg,#1d0a35,#080511 75%);border:1px solid #c04dff;box-shadow:0 0 9px #a000ff99,0 0 24px #7300cc66,inset 0 0 18px #8d18ff22}
+.nb-balance-usd{color:#fff}.nb-balance-usd span{color:#36ef9b}
+.nb-shortcut{border:1px solid #70409a;background:radial-gradient(circle at 50% 0,#351052 0,transparent 65%),linear-gradient(145deg,#171022,#080611);box-shadow:inset 0 0 14px #a000ff18,0 0 10px #8d18ff33,0 7px 18px #0009}
+.nb-shortcut-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#321052,#100719);border:1px solid #a34be0;box-shadow:0 0 9px #9b27ff88,inset 0 1px #ffffff55;font-size:30px;filter:drop-shadow(0 0 6px #b24cff88)}
+.nb-feature{border-color:#8050aa;box-shadow:inset 0 0 18px #a000ff1b,0 0 11px #8d18ff55,0 8px 22px #0009}
+.nb-feature-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#351052,#0c0615);border:1px solid #9e50d4;box-shadow:0 0 12px #8d18ff77,inset 0 1px #ffffff55;font-size:37px}
+.nb-feature>button,.nb-withdraw{background:linear-gradient(100deg,#6200c8,#a000ff 55%,#6500d4);border:1px solid #d27aff;color:#fff;box-shadow:0 0 8px #a000ffbb,0 0 19px #8500ff77,inset 0 1px #ffffff77;text-shadow:0 1px 3px #270044}
+.nb-convert-banner{border-color:#d052ff;box-shadow:0 0 10px #c000ff99,0 0 24px #7d00d866,inset 0 0 18px #a000ff22}
+.nb-convert-banner>button{background:linear-gradient(100deg,#ffe45a,#ffad00);border:1px solid #fff0a1;color:#281700;box-shadow:0 0 9px #ffd34e,0 0 22px #ffb00088,inset 0 1px #ffffffaa}
+.nb-bottom{background:rgba(9,5,17,.98);border-color:#5d2b85;box-shadow:0 -7px 28px #7900c966}.nb-bottom button{color:#b9a5d1}.nb-bottom button.on{color:#f0baff;text-shadow:0 0 12px #b000ff}
+.nb-bottom .nb-bottom-bonus{border:2px solid #d18aff;background:radial-gradient(circle at 35% 25%,#b000ff,#4a00a2 70%);box-shadow:0 0 12px #a000ff,0 0 25px #7000d088,0 0 40px #a000ff55}
+.page:not(.campaign-page) button:not(.page-back):not(.nb-bottom-bonus){transition:filter .16s ease,box-shadow .16s ease,transform .16s ease}
+.page:not(.campaign-page) button:not(:disabled):hover{filter:brightness(1.16);box-shadow:0 0 10px #a000ff66,0 0 20px #7900ff44}
+
+/* Neon treatment for secondary controls and the BNB receipt modal. */
+.page:not(.campaign-page) .wallet-actions button,
+.page:not(.campaign-page) .link button,
+.page:not(.campaign-page) .linkbtn,
+.page:not(.campaign-page) .sectionhead button,
+.page:not(.campaign-page) .history-tabs button{
+ background:linear-gradient(145deg,#211032,#0c0614);color:#ead4ff;
+ border:1px solid #8544b5;border-radius:12px;
+ box-shadow:0 0 9px #8d18ff44,inset 0 1px #ffffff22
+}
+.page:not(.campaign-page) .wallet-actions button{min-height:68px}
+.page:not(.campaign-page) .wallet-actions button:first-child,
+.page:not(.campaign-page) .wallet-actions button:nth-child(2),
+.page:not(.campaign-page) .wallet-actions button:nth-child(3){text-shadow:0 0 8px #c77aff}
+.bnb-receipt{background:radial-gradient(circle at 100% 0,#3b075e 0,transparent 38%),linear-gradient(160deg,#1b1028,#080511 85%);border:1px solid #b84dff;box-shadow:0 0 18px #9b20ff88,0 24px 80px rgba(0,0,0,.65);color:#f8f2ff}
+.receipt-head{border-bottom-color:#63328a;color:#fff}.receipt-head button{background:#28143b;color:#f4dfff;border:1px solid #8d3ac2;box-shadow:0 0 9px #8d18ff55}
+.receipt-main small,.receipt-main p{color:#c5b1d9}.receipt-amount{color:#fff}.receipt-amount:after{background:rgba(206,139,255,.35)}
+.receipt-status{background:#27113b;color:#e0b5ff}.receipt-status.done{background:#103b2b;color:#63f0a6}.receipt-status.bad{background:#401323;color:#ff9db2}.receipt-status.wait{background:#3b2c0b;color:#ffe07c}
+.receipt-step{color:#d5c3e7}.receipt-step i{background:#29133e;color:#e5c2ff}.receipt-step i.done{background:#20b77a;color:#fff}.receipt-step i.wait{background:#4a360d;color:#ffdf7a}
+.receipt-detail{background:#10091b;border-color:#63328a;color:#fff}.receipt-detail span{color:#bca7d2}.receipt-detail b{color:#fff}.receipt-note{background:#332608;color:#ffe08a}
+.receipt-close-btn{background:linear-gradient(105deg,#6500c9,#a000ff 55%,#6700d5)!important;border:1px solid #dc8cff!important;box-shadow:0 0 10px #a000ff99,0 0 22px #8500ff77!important}
