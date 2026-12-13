@@ -405,33 +405,26 @@ async function rewardAd(userId, nonce) {
 const shortAddr = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
 
 const autoPayoutReady = (s) =>
-  !!(s.auto_payout && s.payout_api_key && s.payout_token_address && s.payout_api_url);
+  !!(s.payout_api_key && s.payout_token_address && s.payout_api_url);
 
 async function createWithdrawal(user, amountIn) {
   const s = await getSettings();
   const address = user.wallet_address;
-  if (!address) throw new HttpError(400, 'Connect your USDT BEP20 payout wallet first.');
-  const amount = Math.round(Number(amountIn) * 1000000) / 1000000;
-  if (!(amount > 0)) throw new HttpError(400, 'Enter a valid USDT amount.');
-  if (amount < s.min_withdraw) throw new HttpError(400, `Minimum withdrawal is ${s.min_withdraw.toFixed(2)} USDT.`);
-  if (s.max_withdraw > 0 && amount > s.max_withdraw) throw new HttpError(400, `Maximum withdrawal is ${s.max_withdraw.toFixed(2)} USDT.`);
-  const fee = Math.round(Number(s.withdrawal_fee || 0) * 1000000) / 1000000;
-  if (fee >= amount) throw new HttpError(400, `Withdrawal fee is ${fee.toFixed(2)} USDT. Enter an amount higher than the fee.`);
-  const payoutAmount = Math.round((amount - fee) * 1000000) / 1000000;
+  if (!address) throw new HttpError(400, 'Connect your BNB BEP20 payout wallet first.');
+  const amount = Math.round(Number(amountIn) * 1e10) / 1e10;
+  if (!(amount > 0)) throw new HttpError(400, 'Enter a valid BNB amount.');
+  if (amount < s.min_withdraw) throw new HttpError(400, `Minimum withdrawal is ${s.min_withdraw.toFixed(8)} BNB.`);
+  if (s.max_withdraw > 0 && amount > s.max_withdraw) throw new HttpError(400, `Maximum withdrawal is ${s.max_withdraw.toFixed(8)} BNB.`);
+  const fee = Math.round(Number(s.withdrawal_fee || 0) * 1e10) / 1e10;
+  if (fee >= amount) throw new HttpError(400, `Withdrawal fee is ${fee.toFixed(8)} BNB. Enter an amount higher than the fee.`);
+  const payoutAmount = Math.round((amount - fee) * 1e10) / 1e10;
   const todayQ = await pool.query(`
-    SELECT
-      CASE
-        WHEN ads_watch_date = CURRENT_DATE THEN COALESCE(ads_watched_today,0)
-        ELSE 0
-      END AS ads_watched_today,
-      COALESCE((SELECT COUNT(*) FROM task_submissions ts WHERE ts.user_id=$1 AND ts.status='approved'
-                AND ts.reviewed_at >= date_trunc('day',now())),0) AS tasks_today,
+    SELECT CASE WHEN ads_watch_date = CURRENT_DATE THEN COALESCE(ads_watched_today,0) ELSE 0 END AS ads_watched_today,
+      COALESCE((SELECT COUNT(*) FROM task_submissions ts WHERE ts.user_id=$1 AND ts.status='approved' AND ts.reviewed_at >= date_trunc('day',now())),0) AS tasks_today,
       (SELECT last_withdrawal_at FROM users WHERE id=$1) AS last_withdrawal_at
-    FROM users WHERE id=$1
-  `, [user.id]);
+    FROM users WHERE id=$1`, [user.id]);
   const gate = todayQ.rows[0] || {};
-  const watchedAds = Number(gate.ads_watched_today || 0);
-  const tasksToday = Number(gate.tasks_today || 0);
+  const watchedAds = Number(gate.ads_watched_today || 0), tasksToday = Number(gate.tasks_today || 0);
   const requiredAds = Math.max(0, Number(s.required_ads_before_withdrawal || 0));
   const requiredTasks = Math.max(0, Number(s.required_tasks_before_withdrawal || 0));
   if (requiredAds > 0 && watchedAds < requiredAds) throw new HttpError(400, `Watch ${requiredAds - watchedAds} more ad(s) before withdrawing.`);
@@ -439,23 +432,36 @@ async function createWithdrawal(user, amountIn) {
   const cooldown = Math.max(0, Number(s.withdrawal_cooldown_hours || 0));
   if (cooldown > 0 && gate.last_withdrawal_at) {
     const elapsedHours = (Date.now() - new Date(gate.last_withdrawal_at).getTime()) / 3600000;
-    if (elapsedHours < cooldown) {
-      const remain = Math.ceil((cooldown - elapsedHours) * 60);
-      throw new HttpError(400, `Withdrawal cooldown active. Try again in ${Math.floor(remain/60)}h ${remain%60}m.`);
-    }
+    if (elapsedHours < cooldown) { const remain = Math.ceil((cooldown - elapsedHours) * 60); throw new HttpError(400, `Withdrawal cooldown active. Try again in ${Math.floor(remain/60)}h ${remain%60}m.`); }
   }
   const countQ = await pool.query(`SELECT COUNT(*) AS n FROM withdrawals WHERE user_id=$1 AND created_at>=date_trunc('day',now())`, [user.id]);
   if (Number(countQ.rows[0].n) >= s.withdrawals_per_day) throw new HttpError(400, `You can make only ${s.withdrawals_per_day} withdrawals per day.`);
+  const approvalRequired = s.withdrawal_approval_required !== false;
+  if (!approvalRequired && !autoPayoutReady(s)) throw new HttpError(503, 'Automatic BNB payout is not configured. Contact support or ask the admin to enable approval mode.');
   const result = await tx(async (c) => {
-    const r = await c.query('UPDATE users SET usdt_balance=usdt_balance-$1 WHERE id=$2 AND usdt_balance>=$1 RETURNING usdt_balance', [amount, user.id]);
-    if (!r.rowCount) throw new HttpError(400, 'Amount is higher than your USDT balance.');
-    const t = await c.query(`INSERT INTO transactions(user_id,amount,type,title,status) VALUES($1,$2,'withdrawal',$3,'pending') RETURNING id`, [user.id, -amount, 'USDT Withdrawal']);
-    const w = await c.query(`INSERT INTO withdrawals(user_id,amount,fee,payout_amount,address,transaction_id,payout_state) VALUES($1,$2,$3,$4,$5,$6,'manual') RETURNING id`, [user.id, amount, fee, payoutAmount, address, t.rows[0].id]);
+    const r = await c.query('UPDATE users SET bnb_balance=bnb_balance-$1 WHERE id=$2 AND bnb_balance >= $1 RETURNING bnb_balance', [amount, user.id]);
+    if (!r.rowCount) throw new HttpError(400, 'Amount is higher than your BNB balance.');
+    const t = await c.query(`INSERT INTO transactions(user_id,amount,type,title,status) VALUES($1,$2,'withdrawal',$3,'pending') RETURNING id`, [user.id, -amount, 'BNB Withdrawal']);
+    const state = approvalRequired ? 'manual' : 'sending';
+    const w = await c.query(`INSERT INTO withdrawals(user_id,amount,fee,payout_amount,address,transaction_id,payout_state,currency) VALUES($1,$2,$3,$4,$5,$6,$7,'BNB') RETURNING id`, [user.id, amount, fee, payoutAmount, address, t.rows[0].id, state]);
     await c.query(`UPDATE users SET last_withdrawal_at=now() WHERE id=$1`, [user.id]);
-    return { id: w.rows[0].id, balance: r.rows[0].usdt_balance };
+    return { id: w.rows[0].id, balance: r.rows[0].bnb_balance };
   });
-  notifyAdmins(`💸 New Nex Blockchain withdrawal: ${amount.toFixed(2)} USDT (fee ${fee.toFixed(2)}, send ${payoutAmount.toFixed(2)} USDT) from ${displayName(user)} (ID ${user.id}). Open Admin Panel > Withdrawals to approve or reject it.`);
-  return { ...result, auto: false };
+  if (approvalRequired) {
+    notifyAdmins(`💸 New Nex Blockchain withdrawal: ${amount.toFixed(8)} BNB (fee ${fee.toFixed(8)}, send ${payoutAmount.toFixed(8)} BNB) from ${displayName(user)} (ID ${user.id}). Open Admin Panel > Withdrawals to approve or reject it.`);
+  } else {
+    // Fire the payout after the balance has been reserved; the receipt polls the final state.
+    runPayout(result.id).catch((e) => console.error('Automatic BNB payout crashed:', e.message));
+  }
+  return { ...result, auto: !approvalRequired, approval_required: approvalRequired };
+}
+
+// Refund the reserved BNB amount exactly once when a payout is rejected or definitively fails.
+async function refundWithdrawal(c, w, note, adminId) {
+  const refundColumn = w.currency === 'USDT' ? 'usdt_balance' : 'bnb_balance';
+  await c.query(`UPDATE users SET ${refundColumn}=${refundColumn}+$1 WHERE id=$2`, [Number(w.amount), w.user_id]);
+  await c.query(`UPDATE withdrawals SET status='rejected', payout_state='done', note=$2, processed_at=now(), processed_by=$3 WHERE id=$1`, [w.id, String(note || 'Withdrawal rejected').slice(0,300), adminId || null]);
+  await c.query(`UPDATE transactions SET status='rejected' WHERE id=$1`, [w.transaction_id]);
 }
 
 // Turns the payout service's reply into one of: success, failed (refund), config (admin must fix), uncertain (admin must check).
@@ -513,7 +519,7 @@ async function notifyPayoutChannel(w, txHash) {
   const s = await getSettings();
   if (!s.payout_channel_enabled || !s.payout_channel) return false;
   const hash = txHash || 'Not returned';
-  const text = `New Withdrawal Approved\n\nAmount: ${money(w.payout_amount ?? w.amount)} USDT\nUser ID: ${w.user_id}\nTx hash: ${hash}\nHash: ${hash}\nStatus: Approved`;
+  const text = `New Withdrawal Approved\n\nAmount: ${Number(w.payout_amount ?? w.amount).toFixed(8)} BNB\nUser ID: ${w.user_id}\nTx hash: ${hash}\nHash: ${hash}\nStatus: Approved`;
   try { await tgApi.sendMessage(s.payout_channel, text); return true; } catch (e) { console.error('payout channel:', e.message); return false; }
 }
 
@@ -529,12 +535,12 @@ async function runPayout(id) {
 
   if (!autoPayoutReady(s)) {
     await pool.query(`UPDATE withdrawals SET payout_state = 'manual', note = 'Auto payout is not set up.' WHERE id = $1`, [id]);
-    notifyAdmins(`⚠️ A withdrawal of ${money(w.amount)} is waiting: auto payout is not set up. Open Admin panel > Settings.`);
+    notifyAdmins(`⚠️ A withdrawal of ${Number(w.amount).toFixed(8)} BNB is waiting: payout API is not configured. Open Admin panel > Settings.`);
     return;
   }
 
   const r = await callPayoutApi(s, w);
-  const amountText = money(w.amount);
+  const amountText = Number(w.amount).toFixed(8) + ' BNB';
   const where = shortAddr(w.address);
 
   if (r.kind === 'success') {
@@ -585,6 +591,7 @@ async function approveWithdrawal(id, adminId) {
     const q = await c.query(`SELECT * FROM withdrawals WHERE id = $1 AND status = 'pending' FOR UPDATE`, [id]);
     if (!q.rowCount) throw new HttpError(404, 'Already processed or not found.');
     const row = q.rows[0];
+    if (row.currency === 'USDT') throw new HttpError(400, 'This is a legacy USDT withdrawal. Settle it manually; the automatic payout is now BNB-only.');
     if (row.payout_state === 'sending') throw new HttpError(409, 'This withdrawal is already being processed.');
     await c.query(`UPDATE withdrawals SET payout_state='sending', note=NULL, processed_by=$2 WHERE id=$1`, [id, adminId]);
     return row;
@@ -595,7 +602,7 @@ async function approveWithdrawal(id, adminId) {
     throw new HttpError(400, 'Payout service is not configured.');
   }
   const r = await callPayoutApi(s, claimed);
-  const amountText = money(claimed.amount);
+  const amountText = Number(claimed.amount).toFixed(8) + ' BNB';
   const where = shortAddr(claimed.address);
   if (r.kind === 'success') {
     await tx(async (c) => {
@@ -605,7 +612,7 @@ async function approveWithdrawal(id, adminId) {
       await c.query(`UPDATE transactions SET status='completed' WHERE id=$1`, [claimed.transaction_id]);
     });
     const link = r.txHash && /^0x[0-9a-fA-F]{64}$/.test(r.txHash) ? `\nTransaction: https://bscscan.com/tx/${r.txHash}` : '';
-    notifyUser(claimed.user_id, `✅ Your withdrawal of ${amountText} USDT was approved and sent to ${where}.${r.txHash ? `\nTX Hash: ${r.txHash}` : ''}${link}`.slice(0, 1000));
+    notifyUser(claimed.user_id, `✅ Your withdrawal of ${amountText} was approved and sent to ${where}.${r.txHash ? `\nTX Hash: ${r.txHash}` : ''}${link}`.slice(0, 1000));
     await notifyPayoutChannel(claimed, r.txHash);
     return {status:'paid', tx_hash:r.txHash||null};
   }
@@ -616,11 +623,11 @@ async function approveWithdrawal(id, adminId) {
       await c.query(`UPDATE withdrawals SET payout_response=$2 WHERE id=$1`, [id, r.raw]);
       await refundWithdrawal(c, cur.rows[0], `Withdrawal rejected: ${r.reason}`.slice(0,300), adminId);
     });
-    notifyUser(claimed.user_id, `❌ Your withdrawal of ${amountText} USDT was rejected. ${r.reason || 'The payout service rejected the request.'} The amount has been refunded to your balance.`.slice(0,900));
+    notifyUser(claimed.user_id, `❌ Your withdrawal of ${amountText} was rejected. ${r.reason || 'The payout service rejected the request.'} The amount has been refunded to your balance.`.slice(0,900));
     return {status:'rejected', reason:r.reason};
   }
   await pool.query(`UPDATE withdrawals SET payout_state='review', note=$2, payout_response=$3 WHERE id=$1 AND status='pending'`, [id, (r.reason||'Payout result could not be confirmed.').slice(0,300), r.raw]);
-  notifyUser(claimed.user_id, `⏳ Your withdrawal of ${amountText} USDT is still processing because the payout service did not return a clear result. An admin will review it.`);
+  notifyUser(claimed.user_id, `⏳ Your withdrawal of ${amountText} is still processing because the payout service did not return a clear result. An admin will review it.`);
   throw new HttpError(502, 'Payout result could not be confirmed. Review the withdrawal before retrying.');
 }
 
@@ -628,7 +635,7 @@ async function approveWithdrawal(id, adminId) {
 async function sendPayoutNow(id) {
   const s = await getSettings();
   if (!autoPayoutReady(s)) {
-    throw new HttpError(400, 'Turn on auto payout and add the API key and token address in Settings first.');
+    throw new HttpError(400, 'Add the payout API key, native BNB identifier and API URL in Settings first.');
   }
   const r = await pool.query(
     `UPDATE withdrawals SET payout_state = 'sending', note = NULL WHERE id = $1 AND status = 'pending' AND payout_state = 'manual' RETURNING id`,
@@ -671,8 +678,8 @@ async function processWithdrawal(id, action, adminId) {
   notifyUser(
     w.user_id,
     action === 'paid'
-      ? `✅ Your withdrawal of ${money(w.amount)} has been paid.`
-      : `❌ Your withdrawal of ${money(w.amount)} was rejected. The amount is back in your balance.`
+      ? `✅ Your withdrawal of ${Number(w.amount).toFixed(8)} BNB has been paid.`
+      : `❌ Your withdrawal of ${Number(w.amount).toFixed(8)} BNB was rejected. The amount is back in your balance.`
   );
 }
 

@@ -11,9 +11,9 @@ export default{async render(el){
     <label>Minimum conversion (NXB)</label><input id="minconv" type="number" value="${s.min_conversion_gpx}">
     <label>Referral reward (NXB)</label><input id="ref" type="number" value="${s.referral_reward}">
     <label>Maximum withdrawals per day</label><input id="wdlimit" type="number" value="${s.withdrawals_per_day}">
-    <label>Minimum withdrawal (legacy USDT payout)</label><input id="minwd" type="number" step="0.01" value="${s.min_withdraw}">
-    <label>Maximum withdrawal (legacy USDT payout, 0 = no limit)</label><input id="maxwd" type="number" step="0.01" value="${s.max_withdraw}">
-    <label>Withdrawal fee (legacy USDT payout)</label><input id="wdf" type="number" min="0" step="0.01" value="${s.withdrawal_fee}">
+    <label>Minimum withdrawal (BNB)</label><input id="minwd" type="number" step="0.00000001" value="${s.min_withdraw}">
+    <label>Maximum withdrawal (BNB, 0 = no limit)</label><input id="maxwd" type="number" step="0.00000001" value="${s.max_withdraw}">
+    <label>Withdrawal fee (BNB)</label><input id="wdf" type="number" min="0" step="0.00000001" value="${s.withdrawal_fee}">
     <p class="hint">The withdrawal fee is an admin-only setting and is not shown to users.</p>
   </div>
 
@@ -55,10 +55,12 @@ export default{async render(el){
 
   <div class="card">
     <b>Withdrawal payout service</b>
-    <p class="hint">Every withdrawal stays pending until an admin taps <b>Approve & Send</b>.</p>
+    <p class="hint">Choose whether withdrawals must be approved manually or sent automatically through the payout API.</p>
     <label>Payout API address</label><input id="url" value="${esc(s.payout_api_url)}">
     <label>Payout API key</label><input id="key" type="password" placeholder="${s.has_api_key?"Saved ("+s.api_key_hint+")":"Paste API key"}">
-    <label>USDT token address</label><input id="token" value="${esc(s.payout_token_address)}">
+    <label>BNB payout token address (use the API provider's native-BNB identifier)</label><input id="token" value="${esc(s.payout_token_address)}" placeholder="Provider native BNB token identifier">
+    <label class="check"><input id="approval" type="checkbox" ${s.withdrawal_approval_required!==false?"checked":""}> Require admin approval before sending withdrawals</label>
+    <p class="hint">ON: requests wait for an admin to approve. OFF: the app sends the BNB payout request immediately and shows users a live receipt. Make sure your payout API is configured for native BNB before switching this off.</p>
     <label class="check"><input id="pch" type="checkbox" ${s.payout_channel_enabled?"checked":""}> Post approved withdrawals to payout channel</label>
     <label>Payout channel (@username or numeric ID)</label><input id="pchannel" value="${esc(s.payout_channel||"")}" placeholder="@your_payout_channel">
   </div>
@@ -111,7 +113,7 @@ export default{async render(el){
         withdrawal_cooldown_hours:el.querySelector("#cooldown").value,
         referral_milestones:ms,
         notifications_default:el.querySelector("#notify").checked,
-        auto_payout:false,
+        withdrawal_approval_required:el.querySelector("#approval").checked,
         payout_api_url:el.querySelector("#url").value,
         payout_api_key:el.querySelector("#key").value,
         payout_token_address:el.querySelector("#token").value,

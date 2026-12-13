@@ -24,18 +24,18 @@ export default {
         ${list.length ? list.map((w) => `
           <div class="card">
             <div class="head" style="display:flex;justify-content:space-between;gap:8px;align-items:center">
-              <b>${money(w.amount)}</b><small style="display:block;color:var(--muted)">Fee ${money(w.fee||0)} · Send ${money(w.payout_amount ?? w.amount)}</small>
+              <b>${Number(w.amount).toFixed(w.currency==="USDT"?2:8)+" "+(w.currency||"BNB")}</b><small style="display:block;color:var(--muted)">Fee ${Number(w.fee||0).toFixed(w.currency==="USDT"?2:8)+" "+(w.currency||"BNB")} · Send ${Number(w.payout_amount ?? w.amount).toFixed(w.currency==="USDT"?2:8)+" "+(w.currency||"BNB")}</small>
               ${stateBadge(w)}
             </div>
             <div class="hint">${esc(w.name)}${w.username ? " · @" + esc(w.username) : ""} · ID ${esc(w.user_id)} · ${esc(fmtDate(w.date))}</div>
             <div class="link mono" style="margin:10px 0">${esc(w.address)}</div>
             ${w.note ? `<div class="hint" style="color:var(--warn)">${esc(w.note)}</div>` : ""}
-            ${w.payout_state === "review" && w.status === "pending" ? `<div class="hint">Check your payout service first. Only mark it paid if the money really went out. Reject refunds the user.</div>` : ""}
+            ${w.currency === "USDT" && w.status === "pending" ? `<div class="hint">Legacy USDT withdrawal. This request predates the BNB payout switch; do not send it through the BNB API.</div>` : w.payout_state === "review" && w.status === "pending" ? `<div class="hint">Check your payout service first. Only mark it paid if the money really went out. Reject refunds the user.</div>` : ""}
             <div class="acts">
               <button class="btn sm ghost" data-act="copy" data-addr="${esc(w.address)}">Copy address</button>
               ${w.tx_hash && /^0x[0-9a-fA-F]{64}$/.test(w.tx_hash) ? `<button class="btn sm ghost" data-act="tx" data-hash="${esc(w.tx_hash)}">View transaction</button>` : ""}
               ${w.status === "pending" && w.payout_state !== "sending" ? `
-                <button class="btn sm" data-act="approve" data-id="${w.id}">Approve & Send</button>
+                ${w.currency === "USDT" ? `<button class="btn sm" data-act="paid" data-id="${w.id}">Mark Paid Manually</button>` : `<button class="btn sm" data-act="approve" data-id="${w.id}">Approve & Send BNB</button>`}
                 <button class="btn sm danger" data-act="reject" data-id="${w.id}">Reject & Refund</button>` : ""}
             </div>
           </div>`).join("") : `<div class="card empty">No ${filter} withdrawals.</div>`}`;
@@ -58,6 +58,11 @@ export default {
               b.disabled = true;
               await api.admin.approveWithdrawal(id);
               notify("Withdrawal approved and payout submitted.");
+            } else if (act === "paid") {
+              if (!(await confirmBox("Confirm that this legacy USDT withdrawal was already paid outside this app?"))) return;
+              b.disabled = true;
+              await api.admin.payWithdrawal(id);
+              notify("Legacy withdrawal marked paid.");
             } else if (act === "reject") {
               if (!(await confirmBox("Reject and refund this withdrawal?"))) return;
               b.disabled = true;

@@ -214,6 +214,13 @@ ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS note TEXT;
 ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS payout_response TEXT;
 ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS fee NUMERIC(18,6) NOT NULL DEFAULT 0;
 ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS payout_amount NUMERIC(18,6);
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS currency TEXT;
+UPDATE withdrawals SET currency='USDT' WHERE currency IS NULL;
+ALTER TABLE withdrawals ALTER COLUMN currency SET DEFAULT 'BNB';
+ALTER TABLE withdrawals ALTER COLUMN amount TYPE NUMERIC(24,10);
+ALTER TABLE withdrawals ALTER COLUMN fee TYPE NUMERIC(24,10);
+ALTER TABLE withdrawals ALTER COLUMN payout_amount TYPE NUMERIC(24,10);
+ALTER TABLE transactions ALTER COLUMN amount TYPE NUMERIC(24,10);
 UPDATE withdrawals SET payout_amount = amount - fee WHERE payout_amount IS NULL;
 
 -- Rich broadcasts: optional photo and inline buttons.
@@ -282,6 +289,9 @@ const DEFAULTS = {
   min_withdraw: '0.10',
   max_withdraw: '0',
   withdrawal_fee: '0.10',
+  bnb_min_withdraw: '0.0001',
+  bnb_max_withdraw: '0',
+  bnb_withdrawal_fee: '0.00001',
   ad_reward_gpx: '100',
   max_ads_per_day: '30',
   required_ads_before_withdrawal: '10',
@@ -293,6 +303,7 @@ const DEFAULTS = {
   welcome_photo_url: '',
   welcome_emoji_ids: '',
   auto_payout: 'true',
+  withdrawal_approval_required: 'true',
   payout_api_url: 'https://pt-kappa-ten.vercel.app/pay/bep20',
   payout_api_key: '',
   payout_token_address: '',
@@ -317,11 +328,11 @@ async function getSettings(q = pool) {
   return {
     referral_reward:Number(raw.referral_reward), gpx_per_001_usdt:Number(raw.gpx_per_001_usdt), min_conversion_gpx:Number(raw.min_conversion_gpx), bnb_per_1000_nxb:Number(raw.bnb_per_1000_nxb), daily_checkin_reward:Number(raw.daily_checkin_reward),
     withdrawals_per_day:Number(raw.withdrawals_per_day), referral_milestones, referral_reward_message:raw.referral_reward_message || DEFAULTS.referral_reward_message, notifications_default:raw.notifications_default==='true',
-    min_withdraw:Number(raw.min_withdraw), max_withdraw:Number(raw.max_withdraw), withdrawal_fee:Number(raw.withdrawal_fee),
+    min_withdraw:Number(raw.bnb_min_withdraw), max_withdraw:Number(raw.bnb_max_withdraw), withdrawal_fee:Number(raw.bnb_withdrawal_fee),
     ad_reward_gpx:Number(raw.ad_reward_gpx), max_ads_per_day:Number(raw.max_ads_per_day),
     required_ads_before_withdrawal:Number(raw.required_ads_before_withdrawal), required_tasks_before_withdrawal:Number(raw.required_tasks_before_withdrawal),
     withdrawal_cooldown_hours:Number(raw.withdrawal_cooldown_hours), monetag_zone_id:'11878092', monetag_sdk_src:'https://libtl.com/sdk.js', welcome_text:raw.welcome_text,
-    welcome_photo_url:raw.welcome_photo_url, welcome_emoji_ids:raw.welcome_emoji_ids||'', auto_payout:raw.auto_payout==='true',
+    welcome_photo_url:raw.welcome_photo_url, welcome_emoji_ids:raw.welcome_emoji_ids||'', auto_payout:raw.auto_payout==='true', withdrawal_approval_required:raw.withdrawal_approval_required!=='false',
     payout_api_url:raw.payout_api_url, payout_api_key:raw.payout_api_key, payout_token_address:raw.payout_token_address,
     payout_channel_enabled:raw.payout_channel_enabled==='true', payout_channel:raw.payout_channel||'',
     support_telegram_link:raw.support_telegram_link||DEFAULTS.support_telegram_link, oxapay_api_key:raw.oxapay_api_key||'', campaign_point_usd_per_10:Number(raw.campaign_point_usd_per_10||0.1), campaign_points_enabled:raw.campaign_points_enabled!=='false', campaign_task_channel:raw.campaign_task_channel||''

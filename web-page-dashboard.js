@@ -24,7 +24,7 @@ export default{async render(el,{go}){
     <section class="nb-balance">
      <div class="nb-balance-top"><span class="nb-gem">💎</span><span>Your Balance</span></div>
      <div class="nb-balance-main"><strong>${balance}</strong><i>NXB</i><button class="nb-withdraw" data-go="withdrawal">${icons.transfer}<span>Withdraw</span><b>›</b></button></div>
-     <div class="nb-balance-usd"><span>↗</span> ≈ $${(Number(me.balance||0)*0.0001).toFixed(2)} USDT</div>
+     <div class="nb-balance-usd"><span>↗</span> ≈ $${(Number(me.balance||0)*0.0001).toFixed(2)} USD</div>
      <small class="nb-bnb-note">${bnb} BNB available</small>
     </section>
     ${admin}

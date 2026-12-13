@@ -28,7 +28,7 @@ router.get('/me', wrap(async (req,res)=>{
   const referrals=Number(ref.rows[0].n); const level=Math.max(0, Number(req.user.level_override ?? Math.floor(referrals/100))); const next=(level+1)*100;
   const wallet=req.user.gpx_wallet_address || await svc.ensureGpxWallet(req.user.id);
   const ads=await svc.adStatus(req.user.id);const checked=await pool.query('SELECT 1 FROM daily_checkins WHERE user_id=$1 AND checkin_date=CURRENT_DATE',[req.user.id]);
-  res.json({id:req.user.id,name:svc.displayName(req.user),first_name:req.user.first_name,username:req.user.username,balance:Number(req.user.balance),usdt_balance:Number(req.user.usdt_balance||0),bnb_balance:Number(req.user.bnb_balance||0),bnb_per_1000_nxb:s.bnb_per_1000_nxb,daily_checkin_reward:s.daily_checkin_reward,checked_in_today:!!checked.rowCount,min_conversion_gpx:s.min_conversion_gpx,referrals,is_admin:req.isAdmin,created_at:req.user.created_at,referral_link:`https://t.me/${state.bot.username}?start=ref_${req.user.id}`,wallet_address:req.user.wallet_address||null,gpx_wallet_address:wallet,notifications_enabled:req.user.notifications_enabled!==false,level,level_progress:level>=10?100:(referrals%100),next_level_referrals:next,total_earned:Number(total.rows[0].n),tasks_completed:Number(tasks.rows[0].n),auto_payout:!!(s.auto_payout&&s.payout_api_key&&s.payout_token_address),referral_reward:s.referral_reward,min_withdraw:s.min_withdraw,max_withdraw:s.max_withdraw,withdrawals_per_day:s.withdrawals_per_day,ad_status:ads,support_telegram_link:s.support_telegram_link||''});
+  res.json({id:req.user.id,name:svc.displayName(req.user),first_name:req.user.first_name,username:req.user.username,balance:Number(req.user.balance),usdt_balance:Number(req.user.usdt_balance||0),bnb_balance:Number(req.user.bnb_balance||0),bnb_per_1000_nxb:s.bnb_per_1000_nxb,daily_checkin_reward:s.daily_checkin_reward,checked_in_today:!!checked.rowCount,min_conversion_gpx:s.min_conversion_gpx,referrals,is_admin:req.isAdmin,created_at:req.user.created_at,referral_link:`https://t.me/${state.bot.username}?start=ref_${req.user.id}`,wallet_address:req.user.wallet_address||null,gpx_wallet_address:wallet,notifications_enabled:req.user.notifications_enabled!==false,level,level_progress:level>=10?100:(referrals%100),next_level_referrals:next,total_earned:Number(total.rows[0].n),tasks_completed:Number(tasks.rows[0].n),auto_payout:!!(s.payout_api_key&&s.payout_token_address&&s.payout_api_url),withdrawal_approval_required:s.withdrawal_approval_required!==false,referral_reward:s.referral_reward,min_withdraw:s.min_withdraw,max_withdraw:s.max_withdraw,withdrawals_per_day:s.withdrawals_per_day,ad_status:ads,support_telegram_link:s.support_telegram_link||''});
 }));
 
 // Campaign Points wallet and OxaPay top-ups.
@@ -101,7 +101,7 @@ router.get('/history', wrap(async (req, res) => {
     `SELECT t.title, t.amount, t.status, t.type, t.created_at AS date,
             w.id AS withdrawal_id, w.address AS withdrawal_address, w.tx_hash AS withdrawal_tx_hash,
             w.payout_state AS withdrawal_payout_state, w.note AS withdrawal_note,
-            w.amount AS withdrawal_requested_amount, w.fee AS withdrawal_fee, w.payout_amount AS withdrawal_payout_amount
+            w.amount AS withdrawal_requested_amount, w.fee AS withdrawal_fee, w.payout_amount AS withdrawal_payout_amount, w.currency AS withdrawal_currency
        FROM transactions t
        LEFT JOIN withdrawals w ON w.transaction_id = t.id
       WHERE t.user_id = $1
@@ -143,14 +143,14 @@ router.post('/support',wrap(async(req,res)=>{
   const q=String((req.body||{}).message||'').trim().slice(0,500);
   if(!q) throw new HttpError(400,'Enter a message.');
   const low=q.toLowerCase();
-  let answer='Welcome to Nex Blockchain Support. I can explain your dashboard, NEX balance, USDT withdrawals, wallet, transfers, referrals, tasks, ads, Campaign Points, OxaPay top-ups, history, security PIN, and live admin support. Tell me which feature you need help with.';
-  if(/withdraw|cash.?out|payout|fee/.test(low)) answer='Withdrawals are reviewed by an admin before payout. Open Wallet → Withdraw, connect your USDT BEP20 wallet, enter the amount and submit. Your request stays Processing until it is approved or rejected.';
+  let answer='Welcome to Nex Blockchain Support. I can explain your dashboard, NEX balance, BNB withdrawals, wallet, transfers, referrals, tasks, ads, Campaign Points, OxaPay top-ups, history, security PIN, and live admin support. Tell me which feature you need help with.';
+  if(/withdraw|cash.?out|payout|fee/.test(low)) answer='Withdrawals are reviewed by an admin before payout. Open Wallet → Withdraw, connect your BNB BEP20 wallet, enter the amount and submit. Your request stays Processing until it is approved or rejected.';
   else if(/transfer|send gpx|onchain|pin|biometric/.test(low)) answer='For NEX transfers, open Onchain Transfer, enter the recipient NEX wallet and amount, verify the recipient profile, then confirm with your 4-digit Transaction PIN or enabled biometrics.';
   else if(/referr|invite/.test(low)) answer='Your referral reward is credited after the referred user completes the required referral conditions. A pending referral does not trigger the referrer notification yet.';
   else if(/campaign|campaign points|oxapay|top.?up/.test(low)) answer='Open Create Campaign. Top Up CP lets you buy Campaign Points with USDT through OxaPay; pending invoices remain available in Recent Top-ups so you can reopen the original payment link. Transfer CP sends points to another user. Create Task Order publishes a task and deducts 10 CP per requested user after confirmation.';
   else if(/convert|rate|usdt/.test(low)) answer='NEX conversion uses the rate configured by the administrator. Open Convert to see the current conversion requirements available to your account.';
   else if(/task|reward/.test(low)) answer='Open Tasks to see available tasks and their NEX rewards. Follow each task instructions and complete its verification step.';
-  else if(/wallet|address/.test(low)) answer='Your payout wallet is your saved USDT BEP20 address. Your Nex wallet address is shown in the Wallet or Onchain Transfer section. Never share your PIN or recovery details.';
+  else if(/wallet|address/.test(low)) answer='Your payout wallet is your saved BNB BEP20 address. Your Nex wallet address is shown in the Wallet or Onchain Transfer section. Never share your PIN or recovery details.';
   else if(/history|transaction/.test(low)) answer='Open History to review your transactions. Campaign top-ups show their order ID, amount, points and payment status. Pending top-ups keep their payment link available until the invoice expires.';
   else if(/ads|watch/.test(low)) answer='Open Watch Ads and complete the rewarded ad. Your reward is credited only after the ad provider confirms completion. Daily limits and withdrawal requirements are controlled by the admin.';
   else if(/pin|security|biometric/.test(low)) answer='Open Security in your profile/settings to create or verify your transaction PIN and manage biometric verification. Never share your PIN with anyone, including support.';
@@ -236,12 +236,12 @@ router.post('/tasks/:id/claim', wrap(async (req, res) => {
   res.json({ reward: task.reward, balance });
 }));
 
-// Saves the USDT BEP20 wallet address the user typed. Can only be set once; an admin can
+// Saves the BNB BEP20 wallet address the user typed. Can only be set once; an admin can
 // reset it in Users if the user made a mistake.
 router.post('/wallet', wrap(async (req, res) => {
   const address = String((req.body || {}).address || '').trim().toLowerCase();
   if (!/^0x[a-fA-F0-9]{40}$/.test(address) || /^0x0{40}$/.test(address)) {
-    throw new HttpError(400, 'That is not a valid USDT BEP20 wallet address.');
+    throw new HttpError(400, 'That is not a valid BNB BEP20 wallet address.');
   }
   let r;
   try {
@@ -262,7 +262,7 @@ router.get('/withdrawals/:id/status', wrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!id) throw new HttpError(404, 'Withdrawal not found.');
   const { rows } = await pool.query(
-    `SELECT id, amount, address, status, payout_state, tx_hash, note, created_at
+    `SELECT id, amount, fee, payout_amount, address, status, payout_state, tx_hash, note, created_at
        FROM withdrawals WHERE id = $1 AND user_id = $2`,
     [id, req.user.id]
   );
@@ -271,6 +271,8 @@ router.get('/withdrawals/:id/status', wrap(async (req, res) => {
   res.json({
     id: w.id,
     amount: Number(w.amount),
+    fee: Number(w.fee || 0),
+    payout_amount: Number(w.payout_amount ?? w.amount),
     address: w.address,
     status: w.status,
     payout_state: w.payout_state,
@@ -286,7 +288,7 @@ router.post('/withdrawals', wrap(async (req, res) => {
   if (security.type === 'biometric') await svc.verifyBiometric(req.user.id, security.token);
   else await svc.verifyTransactionPin(req.user.id, security.pin);
   const result = await svc.createWithdrawal(req.user, b.amount);
-  res.json({ ok: true, id: result.id, balance: result.balance, auto: result.auto });
+  res.json({ ok: true, id: result.id, balance: result.balance, auto: result.auto, approval_required: result.approval_required });
 }));
 
 module.exports = router;
