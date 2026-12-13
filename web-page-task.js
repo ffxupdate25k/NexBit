@@ -92,6 +92,20 @@ export default {
     const allDone = () => tasks.length > 0 && tasks.every((t) => t.status === "done");
 
     const draw = () => {
+      if (tasks.length === 0) {
+        tabsBox.innerHTML = "";
+        banner.innerHTML = "";
+        list.innerHTML = `
+          <div class="empty alldone">
+            <div class="alldone-ic">📝</div>
+            <b>No task available right now</b>
+            <p>Add your own task and let other NexBit users complete it.</p>
+            <button class="btn" id="own-campaign-btn">🚀 Create Campaign</button>
+          </div>`;
+        const ownBtn = list.querySelector("#own-campaign-btn");
+        if (ownBtn) ownBtn.onclick = () => { tap(); go("campaign"); };
+        return;
+      }
       if (allDone()) {
         tabsBox.innerHTML = "";
         list.innerHTML = `

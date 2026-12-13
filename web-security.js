@@ -9,7 +9,11 @@ import{api}from"./web-api.js";import{notify}from"./web-telegram.js";import{fail}
 export function biometricManager(){return window.Telegram?.WebApp?.BiometricManager||null;}
 export function bmInit(bm){return new Promise(resolve=>{try{if(!bm)return resolve(null);if(bm.isInited)return resolve(bm);bm.init(()=>resolve(bm));}catch(_){resolve(null)}})}
 export function bmRequest(bm,reason){return new Promise(resolve=>{try{bm.requestAccess({reason},ok=>resolve(!!ok));}catch(_){resolve(false)}})}
-export function bmAuth(bm,reason){return new Promise(resolve=>{try{bm.authenticate({reason},r=>resolve(r||{}));}catch(_){resolve({})}})}
+// Telegram's BiometricManager callback is (authenticated, token), not an
+// object. The token is retrieved from Telegram's secure storage after the
+// user passes the biometric prompt.
+export function bmAuth(bm,reason){return new Promise(resolve=>{try{bm.authenticate({reason},(authenticated,token)=>resolve({isAuthenticated:!!authenticated,biometricToken:token||''}));}catch(_){resolve({isAuthenticated:false,biometricToken:''})}})}
+export function bmUpdateToken(bm,token){return new Promise(resolve=>{try{bm.updateBiometricToken(token||'',updated=>resolve(!!updated));}catch(_){resolve(false)}})}
 
 // Generic PIN entry / creation sheet. When canUseBio is true it shows a single
 // "Use biometrics" button (never an "Enable biometrics" option — enabling only
@@ -38,7 +42,7 @@ export function pinSheet(el,{title="Confirm",hint="",canUseBio=false,needSetup=f
    if(!bm.isAccessGranted){const ok=await bmRequest(bm,bioReason);if(!ok)return notify('Biometric access was not granted.');}
    const r=await bmAuth(bm,bioReason);
    if(r.isAuthenticated&&r.biometricToken){box.remove();resolve({type:'biometric',token:r.biometricToken});}
-   else notify('Biometric verification failed.');
+   else notify('Biometric verification failed. Please try again or use your PIN.');
   };
  });
 }
