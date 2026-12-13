@@ -63,4 +63,8 @@ export default{async render(el,{go}){
  await draw();
  onActivity(()=>draw());
 }};
-function bind(el,go){el.querySelectorAll("[data-go]").forEach(b=>{b.onclick=()=>{tap();go(b.dataset.go);};});}
+export function bottom(active){
+ const n=(id,label,ic)=>`<button data-go="${id}" class="${active===id?"on":""}">${icons[ic]}<span>${label}</span></button>`;
+ return `<nav class="bottom">${n("home","Home","home")}${n("task","Tasks","task")}${n("invite","Friends","invite")}${n("wallet","Wallet","wallet")}${n("profile","Profile","profile")}</nav>`;
+}
+export function bind(el,go){el.querySelectorAll("[data-go]").forEach(b=>{b.onclick=()=>{tap();go(b.dataset.go);};});}
