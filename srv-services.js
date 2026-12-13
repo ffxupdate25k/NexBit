@@ -405,7 +405,7 @@ async function rewardAd(userId, nonce) {
 const shortAddr = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
 
 const autoPayoutReady = (s) =>
-  !!(s.payout_api_key && s.payout_token_address && s.payout_api_url);
+  !!(s.payout_api_key && s.payout_api_url);
 
 async function createWithdrawal(user, amountIn) {
   const s = await getSettings();
@@ -430,7 +430,7 @@ async function createWithdrawal(user, amountIn) {
   if (requiredAds > 0 && watchedAds < requiredAds) throw new HttpError(400, `Watch ${requiredAds - watchedAds} more ad(s) before withdrawing.`);
   if (requiredTasks > 0 && tasksToday < requiredTasks) throw new HttpError(400, `Complete ${requiredTasks - tasksToday} more task(s) before withdrawing.`);
   const cooldown = Math.max(0, Number(s.withdrawal_cooldown_hours || 0));
-  if (cooldown > 0 && gate.last_withdrawal_at) {
+  if (s.withdrawal_cooldown_enabled !== false && cooldown > 0 && gate.last_withdrawal_at) {
     const elapsedHours = (Date.now() - new Date(gate.last_withdrawal_at).getTime()) / 3600000;
     if (elapsedHours < cooldown) { const remain = Math.ceil((cooldown - elapsedHours) * 60); throw new HttpError(400, `Withdrawal cooldown active. Try again in ${Math.floor(remain/60)}h ${remain%60}m.`); }
   }
@@ -471,8 +471,8 @@ function classifyPayout(status, text) {
   try { data = JSON.parse(text); } catch (e) { /* not JSON */ }
   const obj = data && typeof data === 'object' ? data : {};
   const inner = obj.data && typeof obj.data === 'object' ? obj.data : {};
-  const msg = obj.error || obj.message || obj.detail || inner.error || inner.message;
-  const reason = typeof msg === 'string' ? msg : msg ? JSON.stringify(msg) : '';
+  const msg = obj.reason || obj.error || obj.message || obj.detail || inner.reason || inner.error || inner.message || inner.detail;
+  const reason = typeof msg === 'string' ? msg : msg ? JSON.stringify(msg) : (status >= 400 ? String(text || '').trim().slice(0, 500) : '');
   const raw = String(text || '').slice(0, 2000);
   const hash = obj.tx_hash || obj.txHash || obj.transaction_hash || obj.transactionHash || obj.hash ||
                inner.tx_hash || inner.txHash || inner.transaction_hash || inner.hash || null;
@@ -501,8 +501,8 @@ async function callPayoutApi(s, w) {
       body: JSON.stringify({
         api_key: s.payout_api_key,
         to_address: w.address,
-        token_address: s.payout_token_address,
-        amount: Number(w.payout_amount ?? w.amount)
+        amount: Number(w.payout_amount ?? w.amount),
+        comment: 'NexBit'
       }),
       signal: AbortSignal.timeout(90000)
     });
@@ -566,7 +566,9 @@ async function runPayout(id) {
       await c.query('UPDATE withdrawals SET payout_response = $2 WHERE id = $1', [id, r.raw]);
       await refundWithdrawal(c, cur.rows[0], `Payout failed: ${r.reason}`.slice(0, 300));
     });
-    notifyUser(w.user_id, `❌ Your withdrawal of ${amountText} could not be sent (${r.reason}). The amount is back in your balance.`.slice(0, 600));
+    notifyUser(w.user_id, `❌ Your withdrawal of ${amountText} failed.
+Reason: ${r.reason || 'The payout provider rejected the request.'}
+The amount has been refunded to your balance.`.slice(0, 800));
     notifyAdmins(`⚠️ Payout of ${amountText} to ${where} failed and was refunded to the user. Reason: ${r.reason}`.slice(0, 600));
     return;
   }
@@ -597,9 +599,9 @@ async function approveWithdrawal(id, adminId) {
     return row;
   });
   const s = await getSettings();
-  if (!(s.payout_api_key && s.payout_token_address && s.payout_api_url)) {
-    await pool.query(`UPDATE withdrawals SET payout_state='manual', note='Payout service is not configured. Add the payout API URL, API key and token address in Settings.' WHERE id=$1 AND status='pending'`, [id]);
-    throw new HttpError(400, 'Payout service is not configured.');
+  if (!(s.payout_api_key && s.payout_api_url)) {
+    await pool.query(`UPDATE withdrawals SET payout_state='manual', note='Payout service is not configured. Add the payout API URL and API key in Settings.' WHERE id=$1 AND status='pending'`, [id]);
+    throw new HttpError(400, 'Payout service is not configured. Add the payout API URL and API key in Settings.');
   }
   const r = await callPayoutApi(s, claimed);
   const amountText = Number(claimed.amount).toFixed(8) + ' BNB';
@@ -635,7 +637,7 @@ async function approveWithdrawal(id, adminId) {
 async function sendPayoutNow(id) {
   const s = await getSettings();
   if (!autoPayoutReady(s)) {
-    throw new HttpError(400, 'Add the payout API key, native BNB identifier and API URL in Settings first.');
+    throw new HttpError(400, 'Add the payout API key and API URL in Settings first.');
   }
   const r = await pool.query(
     `UPDATE withdrawals SET payout_state = 'sending', note = NULL WHERE id = $1 AND status = 'pending' AND payout_state = 'manual' RETURNING id`,

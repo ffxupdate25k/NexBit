@@ -38,7 +38,9 @@ export default{async render(el){
     <label>Maximum ads per user per day</label><input id="admax" type="number" min="0" step="1" value="${s.max_ads_per_day}">
     <label>Ads required before withdrawal</label><input id="adreq" type="number" min="0" step="1" value="${s.required_ads_before_withdrawal}">
     <label>Tasks required before withdrawal</label><input id="taskreq" type="number" min="0" step="1" value="${s.required_tasks_before_withdrawal}">
-    <label>Withdrawal cooldown (hours, 0 = disabled)</label><input id="cooldown" type="number" min="0" step="0.1" value="${s.withdrawal_cooldown_hours}">
+    <label class="check"><input id="cooldown-enabled" type="checkbox" ${s.withdrawal_cooldown_enabled!==false?"checked":""}> Enable withdrawal cooldown</label>
+    <label>Withdrawal cooldown duration (hours)</label><input id="cooldown" type="number" min="0" step="0.1" value="${s.withdrawal_cooldown_hours}">
+    <p class="hint">When OFF, users can withdraw without waiting for the cooldown period. Daily withdrawal limits and other requirements still apply.</p>
   </div>
 
   <div class="card">
@@ -58,7 +60,7 @@ export default{async render(el){
     <p class="hint">Choose whether withdrawals must be approved manually or sent automatically through the payout API.</p>
     <label>Payout API address</label><input id="url" value="${esc(s.payout_api_url)}">
     <label>Payout API key</label><input id="key" type="password" placeholder="${s.has_api_key?"Saved ("+s.api_key_hint+")":"Paste API key"}">
-    <label>BNB payout token address (use the API provider's native-BNB identifier)</label><input id="token" value="${esc(s.payout_token_address)}" placeholder="Provider native BNB token identifier">
+    <p class="hint">Request body sent to your payout API: api_key, to_address, amount and comment (NexBit). No token address is required.</p>
     <label class="check"><input id="approval" type="checkbox" ${s.withdrawal_approval_required!==false?"checked":""}> Require admin approval before sending withdrawals</label>
     <p class="hint">ON: requests wait for an admin to approve. OFF: the app sends the BNB payout request immediately and shows users a live receipt. Make sure your payout API is configured for native BNB before switching this off.</p>
     <label class="check"><input id="pch" type="checkbox" ${s.payout_channel_enabled?"checked":""}> Post approved withdrawals to payout channel</label>
@@ -132,12 +134,12 @@ export default{async render(el){
         required_ads_before_withdrawal:el.querySelector("#adreq").value,
         required_tasks_before_withdrawal:el.querySelector("#taskreq").value,
         withdrawal_cooldown_hours:el.querySelector("#cooldown").value,
+        withdrawal_cooldown_enabled:el.querySelector("#cooldown-enabled").checked,
         referral_milestones:ms,
         notifications_default:el.querySelector("#notify").checked,
         withdrawal_approval_required:el.querySelector("#approval").checked,
         payout_api_url:el.querySelector("#url").value,
         payout_api_key:el.querySelector("#key").value,
-        payout_token_address:el.querySelector("#token").value,
         payout_channel_enabled:el.querySelector("#pch").checked,
         payout_channel:el.querySelector("#pchannel").value,
         welcome_text:el.querySelector("#welcome").value,

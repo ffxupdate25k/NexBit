@@ -50,12 +50,12 @@ Campaign task announcements are queued as tracked bot broadcasts and delivered b
 - Daily check-in is limited to one successful claim per database calendar day and credits NXB.
 - Buttons have a horizontal tap-expansion animation, and the startup loader uses a purple/gold NexBit orbit animation.
 
-**Important payout limitation:** this codebase's existing withdrawal/payout workflow is still built around USDT token balances and a token-address payout API. The new BNB balance is an internal app balance; it is not yet wired to native BNB on-chain payouts. Do not advertise BNB withdrawals as live until a payout provider/API that supports native BNB on BNB Smart Chain is configured and the withdrawal flow is migrated and tested.
+**BNB payout API:** automatic withdrawals send a JSON POST body containing `api_key`, `to_address`, `amount` (the net payout after the configured fee), and `comment: "NexBit"`. The API key is configured in Admin Settings and remains server-side. The payout provider must support native BNB on BNB Smart Chain.
 
 ## BNB withdrawal update
 
 - User withdrawals now debit the user's **BNB balance** and are recorded as BNB on BNB Smart Chain.
 - Admin Settings includes **Require admin approval before sending withdrawals**. When enabled, requests remain pending for an admin. When disabled, the app submits the configured payout API request immediately and updates the receipt from the payout result.
-- Configure the payout API URL, API key, and the native-BNB identifier required by your payout provider before disabling approval. The existing `/pay/bep20` integration must explicitly support native BNB; a BEP20 token contract such as WBNB is not automatically equivalent to native BNB.
+- Configure the payout API URL and API key before disabling approval. The app sends the configured net BNB amount to the destination wallet and includes `comment: "NexBit"`; no token contract address is sent. Confirm that the configured endpoint supports native BNB.
 - Campaign Point deposits and purchases remain USDT through OxaPay.
 - The database migration expands withdrawal and transaction precision for BNB, introduces a currency marker, and preserves existing withdrawal records as legacy USDT. Legacy USDT withdrawals are blocked from the new BNB auto-send path and must be settled manually.
