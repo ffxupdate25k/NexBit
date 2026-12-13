@@ -374,3 +374,112 @@ button,.tile[role="button"],.banner{transform-origin:center;transition:transform
 button:active,.tile[role="button"]:active,.banner:active{transform:scaleX(1.055) scaleY(.97);filter:brightness(1.18);box-shadow:0 0 0 2px #d3a2ff55,0 8px 22px #7d32c766}
 button:disabled{opacity:.55;filter:saturate(.6)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* =========================================================
+   NexBit neon-violet / black / gold theme
+   Unified interactive controls to match the supplied UI reference.
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --nb-bg:#05030d;
+  --nb-panel:#10091f;
+  --nb-panel-2:#180b2d;
+  --nb-purple:#8500ff;
+  --nb-purple-2:#bd39ff;
+  --nb-gold:#ffd21a;
+  --nb-text:#f7f1ff;
+  --nb-muted:#b9a9cf;
+}
+html,body{background:var(--nb-bg);color:var(--nb-text)}
+.page{background:radial-gradient(ellipse at 50% 0%,#210044 0,#090313 42%,#04020a 100%);color:var(--nb-text)}
+.hero,.top{background:linear-gradient(145deg,#160526,#07030f 72%);border-color:rgba(177,52,255,.55);color:#fff}
+.hero:after{border-color:rgba(184,54,255,.65);box-shadow:0 0 28px rgba(164,0,255,.35)}
+.brandline small{color:#d9aaff}
+.gpxmark,.coin{color:#160b20;background:linear-gradient(145deg,#fff078,#ffb900 55%,#d88700);box-shadow:0 0 18px rgba(255,190,0,.3)}
+.body{color:var(--nb-text)}
+.balance,.walletbalance,.card,.feature,.profilecard,.convertbox,.info,.task,.alldone{
+  background:linear-gradient(145deg,#1a0d2b,#0d0718);
+  color:var(--nb-text);border:1px solid rgba(151,65,255,.48);
+  box-shadow:0 5px 20px rgba(95,0,180,.16),inset 0 0 18px rgba(116,0,255,.045)
+}
+.balance strong,.walletbalance strong,.stat b,.row b,.leader b,.alldone b{color:#fff}
+.balance small,.walletbalance small,.balance span,.walletbalance span,
+.feature p,.profilecard small,.stat small,.row span,.card label,.task .desc,
+.milestone small,.listcard span,.settings-list span,.txrow small,.top p,.top small{color:var(--nb-muted)}
+.feature-art,.tile .ic,.rewardcard .ic,.txicon,.miniavatar{
+  background:linear-gradient(145deg,#6c00ce,#a82bff);color:#fff;
+  box-shadow:0 0 13px rgba(164,0,255,.25)
+}
+.quick button,.wallet-actions button,.tile,.tabs2,.leader-tabs{
+  background:linear-gradient(145deg,#1b0c2e,#0e071a);
+  color:#f7efff;border:1px solid rgba(156,67,255,.5);
+  box-shadow:0 4px 14px rgba(85,0,160,.16)
+}
+.quick button svg{color:#dca7ff}
+.quick small,.tile small{color:#bdaed0}
+.tile b,.quick b{color:#fff}
+.onchain{
+  background:linear-gradient(110deg,#5900a9,#a000ff 58%,#5c00b8);
+  color:#fff;border:1px solid #c46aff;box-shadow:0 0 20px rgba(151,0,255,.3)
+}
+.onchain em{background:linear-gradient(135deg,#ffe86a,#ffb900);color:#271400}
+.bottom{
+  background:rgba(8,3,17,.97);border-color:rgba(160,61,255,.5);
+  box-shadow:0 -7px 24px rgba(85,0,160,.22);backdrop-filter:blur(14px)
+}
+.bottom button{color:#9c88b7}
+.bottom button.on{color:#d879ff;text-shadow:0 0 12px rgba(193,76,255,.8)}
+.page-back{background:#170a28;border:1px solid #8b27d6;color:#fff;box-shadow:0 0 12px rgba(139,39,214,.25)}
+/* Every button shares the same neon-purple treatment. */
+button,.btn,.tabs2 button,.leader-tabs button{
+  -webkit-tap-highlight-color:transparent;
+  transition:filter .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.btn,button.btn,.quick button,.wallet-actions button,.tile,.onchain,
+.tabs2 button.active,.leader-tabs button.on,.link button,.acts button,
+.task button,.bottom button,.page-back,.support-input button,.bbtn{
+  border-color:rgba(196,111,255,.72);
+}
+.btn,button.btn{
+  border:1px solid #c36aff;border-radius:999px;
+  background:linear-gradient(105deg,#6500d5 0%,#a000ff 52%,#6c00df 100%);
+  color:#fff;font-weight:850;padding:12px 16px;
+  box-shadow:0 0 9px rgba(164,0,255,.45),0 5px 18px rgba(108,0,210,.28),inset 0 1px 0 rgba(255,255,255,.22)
+}
+.btn.ghost{
+  color:#e8d5ff;background:linear-gradient(110deg,#25103c,#160a26);
+  border:1px solid #8134bd;box-shadow:inset 0 0 12px rgba(150,0,255,.1)
+}
+.btn.danger{color:#fff;background:linear-gradient(100deg,#7c174f,#c32968);border-color:#ff76b5}
+button:not(.bottom button):not(.tabs2 button):not(.leader-tabs button):not(.link button):not(.page-back){
+  color:inherit
+}
+.quick button,.wallet-actions button,.tile{
+  border-radius:13px;padding:11px;color:#fff
+}
+.tabs2,.leader-tabs{padding:4px;border:1px solid rgba(155,66,255,.4)}
+.tabs2 button,.leader-tabs button{color:#c7b3dc;border-radius:999px}
+.tabs2 button.active,.leader-tabs button.on{
+  color:#fff;background:linear-gradient(100deg,#6500d5,#a000ff);
+  box-shadow:0 0 12px rgba(165,0,255,.45)
+}
+.card input,.card textarea,.card select,.support-input input{
+  background:#090512;color:#fff;border:1px solid #7130a5;border-radius:11px
+}
+.card input::placeholder,.card textarea::placeholder{color:#8f7ca6}
+.card input:focus,.card textarea:focus,.card select:focus{
+  border-color:#d17aff;box-shadow:0 0 0 3px rgba(163,0,255,.18)
+}
+.link,.walletaddr,.locknote,.info{
+  background:#13091f;color:#d5c3e8;border-color:#63318a
+}
+.link button{color:#e5baff}
+.row,.milestone,.listcard>div,.settings-list>div,.txrow,.leader,.code{border-color:rgba(170,111,210,.2)}
+.rewardcard strong,.sectionhead span,.leader strong,.code strong,.plus{color:#ffd52a}
+.progress{background:#332044}.progress span,.levelbar span{background:linear-gradient(90deg,#7900ed,#e15aff)}
+.alldone .btn{color:#fff}
+button:active,.btn:active{transform:translateY(1px) scale(.985);filter:brightness(1.15)}
+button:focus-visible{outline:2px solid #e3a5ff;outline-offset:3px}
+button:disabled{filter:grayscale(.35);opacity:.48}
+@media(prefers-reduced-motion:reduce){button,.btn{transition:none}}
