@@ -81,13 +81,34 @@ export default{async render(el){
   </div>
 
   <div class="card">
-    <b>Bot welcome</b>
-    <textarea id="welcome">${esc(s.welcome_text)}</textarea>
+    <b>Bot start message</b>
+    <p class="hint">Generate a ready-to-use NexBit welcome message, or write and edit your own message manually. Supported variables: {firstname}, {fullname}, {username}, {userid}.</p>
+    <div class="welcome-tools">
+      <select id="welcomestyle" aria-label="Welcome message style">
+        <option value="premium">Premium & energetic</option>
+        <option value="friendly">Friendly & welcoming</option>
+        <option value="short">Short & simple</option>
+      </select>
+      <button type="button" class="btn sm" id="generatewelcome">✨ Auto-generate message</button>
+    </div>
+    <textarea id="welcome" rows="7" placeholder="Write your own start message here...">${esc(s.welcome_text)}</textarea>
     <label>Welcome photo URL</label><input id="photo" value="${esc(s.welcome_photo_url||"")}">
     <label>Premium emoji IDs</label><input id="emojis" value="${esc(s.welcome_emoji_ids||"")}">
   </div>
 
   <button class="btn" id="save">Save all settings</button>`;
+
+  const welcomeTemplates={
+    premium:`👑 Welcome to NexBit, {firstname}!\n\n🚀 Your earning journey starts here. Complete tasks, watch ads, invite friends and grow your NXB rewards.\n\n💎 Earn NXB and withdraw your eligible rewards in BNB.\n🎯 Explore campaigns and discover more ways to earn.\n\n👇 Tap Open NexBit below to launch the app.`,
+    friendly:`Hey {firstname}! 👋\n\nWelcome to NexBit! We're glad you're here. 💜\n\n✨ Complete tasks, invite friends and explore rewards at your own pace.\n💰 Build your NXB balance and withdraw eligible rewards in BNB.\n\nTap Open NexBit below and let's get started! 🚀`,
+    short:`Welcome to NexBit, {firstname}! 💜\n\nComplete tasks, invite friends and earn NXB rewards. Withdraw eligible rewards in BNB.\n\nTap Open NexBit below to get started. 🚀`
+  };
+  el.querySelector("#generatewelcome").onclick=()=>{
+    const style=el.querySelector("#welcomestyle").value;
+    el.querySelector("#welcome").value=welcomeTemplates[style]||welcomeTemplates.premium;
+    notify("Start message generated. You can still edit it manually.");
+    haptic("success");
+  };
 
   el.querySelector("#save").onclick=async()=>{
     const btn=el.querySelector("#save");

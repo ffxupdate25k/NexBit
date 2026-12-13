@@ -28,7 +28,7 @@ async function handleUpdate(u) {
 
   const s = await getSettings();
   const extra = PUBLIC_URL
-    ? { reply_markup: { inline_keyboard: [[{ text: 'Open Nex Blockchain', web_app: { url: PUBLIC_URL } }]] } }
+    ? { reply_markup: { inline_keyboard: [[{ text: 'Open NexBit', web_app: { url: PUBLIC_URL } }]] } }
     : {};
 
   // If the admin configured a welcome photo, send the /start message as a photo

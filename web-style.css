@@ -663,3 +663,58 @@ html,body{background:var(--nex-bg);color:var(--nex-text)}
 .receipt-step{color:#d5c3e7}.receipt-step i{background:#29133e;color:#e5c2ff}.receipt-step i.done{background:#20b77a;color:#fff}.receipt-step i.wait{background:#4a360d;color:#ffdf7a}
 .receipt-detail{background:#10091b;border-color:#63328a;color:#fff}.receipt-detail span{color:#bca7d2}.receipt-detail b{color:#fff}.receipt-note{background:#332608;color:#ffe08a}
 .receipt-close-btn{background:linear-gradient(105deg,#6500c9,#a000ff 55%,#6700d5)!important;border:1px solid #dc8cff!important;box-shadow:0 0 10px #a000ff99,0 0 22px #8500ff77!important}
+
+/* ===== Campaign creation: match the NexBit neon-purple app theme ===== */
+.page.campaign-page{
+ background:radial-gradient(ellipse at 85% 0%,rgba(103,0,174,.22),transparent 34%),linear-gradient(180deg,#070411 0,#05030b 100%);
+ color:#f8f2ff;
+}
+.page.campaign-page .top{
+ background:linear-gradient(145deg,#120820,#070411 78%);
+ color:#fff;border-bottom:1px solid rgba(185,91,255,.42);
+ box-shadow:0 5px 22px rgba(120,0,210,.12);
+}
+.page.campaign-page .top h1{color:#fff}
+.page.campaign-page .top p,.page.campaign-page .top small{color:#c2add9}
+.page.campaign-page .page-back{
+ background:linear-gradient(145deg,#28113c,#100719);color:#fff;
+ border:1px solid #a743ff;box-shadow:0 0 13px #8d18ff66;
+}
+.page.campaign-page .body{color:#f8f2ff}
+.page.campaign-page .card,.page.campaign-page .info,.page.campaign-page .convertbox{
+ background:radial-gradient(circle at 0 0,rgba(116,25,190,.2),transparent 50%),linear-gradient(145deg,#191025,#090611 80%);
+ color:#f8f2ff;border:1px solid rgba(180,105,255,.38);border-radius:18px;
+ box-shadow:inset 0 0 18px rgba(155,42,255,.1),0 0 14px rgba(123,23,213,.2),0 9px 24px #0009;
+}
+.page.campaign-page .card b,.page.campaign-page .card strong,.page.campaign-page .card label{color:#fff}
+.page.campaign-page .hint,.page.campaign-page p.hint,.page.campaign-page .card small{color:#c0add4}
+.page.campaign-page .card input,.page.campaign-page .card textarea,.page.campaign-page .card select,
+.page.campaign-page input,.page.campaign-page textarea,.page.campaign-page select{
+ background:#090611;color:#fff;border:1px solid rgba(176,94,255,.48);border-radius:12px;
+}
+.page.campaign-page .card input:focus,.page.campaign-page .card textarea:focus,.page.campaign-page .card select:focus{
+ border-color:#d18aff;box-shadow:0 0 0 3px rgba(141,24,255,.2),0 0 14px #8d18ff66;
+}
+.page.campaign-page .btn,.page.campaign-page button.btn{
+ background:linear-gradient(105deg,#5700b9,#a000ff 52%,#6900d8);color:#fff;
+ border:1px solid #d17aff;border-radius:13px;font-weight:850;
+ box-shadow:0 0 8px #9c26ff99,0 0 18px #8500ff66,inset 0 1px 0 #ffffff77;
+ text-shadow:0 1px 3px #270044;
+}
+.page.campaign-page .btn.ghost{
+ background:linear-gradient(145deg,#241333,#10091c);color:#e9ceff;
+ border:1px solid #8140b7;box-shadow:0 0 10px #8d18ff33;
+}
+.page.campaign-page .btn:active,.page.campaign-page button:active{transform:scale(.975);filter:brightness(1.18)}
+.page.campaign-page .row{border-color:rgba(180,105,255,.24)}
+.page.campaign-page .row b{color:#fff}
+.page.campaign-page .badge.b-ok{background:#103322;color:#61f0a1}
+.page.campaign-page .badge.b-pend{background:#392b0c;color:#ffdc77}
+.page.campaign-page .empty{color:#c0add4}
+.page.campaign-page .alldone{background:linear-gradient(145deg,#191025,#090611);border:1px solid #a743ff;box-shadow:0 0 18px #8d18ff33}
+.page.campaign-page .alldone b{color:#fff}
+.page.campaign-page .alldone p{color:#c0add4}
+.welcome-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
+.welcome-tools select{min-width:0;padding:11px;border:1px solid rgba(176,94,255,.48);border-radius:11px;background:#090611;color:#fff}
+.welcome-tools .btn{width:auto;white-space:nowrap}
+@media(max-width:390px){.welcome-tools{grid-template-columns:1fr}.welcome-tools .btn{width:100%}}
