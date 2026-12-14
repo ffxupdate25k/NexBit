@@ -111,9 +111,9 @@ export async function startInAppInterstitial() {
     await show({
       type: "inApp",
       inAppSettings: {
-        frequency: 2,
-        capping: 0.1,
-        interval: 30,
+        frequency: 5,
+        capping: 1,
+        interval: 600,
         timeout: 5,
         everyPage: false
       }

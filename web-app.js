@@ -56,7 +56,12 @@ async function boot(){
   onGate=false;
   try{await go("home",true);}
   finally{
-   setTimeout(()=>startInAppInterstitial(),2500);
+   // Automatic interstitials are only for the main user app. Never show ads
+   // to admin accounts; rewarded ads remain available from the Watch Ads page.
+   try {
+    const me = await api.getMe();
+    if (!me.is_admin) setTimeout(() => startInAppInterstitial(), 2500);
+   } catch (_) {}
    await wait(Math.max(0,700-(performance.now()-started)));
    hideBoot();hideRoute();
   }

@@ -27,9 +27,13 @@ function actionsHTML(t) {
     if (t.verify_type === "timer") return `<span class="badge b-pend" id="cd-${t.id}">Claiming in ${t.remaining_seconds}s…</span>`;
     return `<span class="badge b-pend">In review</span>`;
   }
-  const open = t.url ? `<button class="btn sm ghost" data-act="open" data-id="${t.id}">Open</button>` : "";
-  if (t.verify_type === "auto") return open + `<button class="btn sm" data-act="verify" data-id="${t.id}">Verify</button>`;
-  return `<button class="btn sm" data-act="start" data-id="${t.id}">Start task</button>`;
+  const open = t.url
+    ? `<button class="btn sm ghost task-open-btn" data-act="open" data-id="${t.id}">Open Link ↗</button>`
+    : `<button class="btn sm ghost task-open-btn" data-act="open" data-id="${t.id}" disabled>Open Link</button>`;
+  const verify = t.verify_type === "auto"
+    ? `<button class="btn sm task-verify-btn" data-act="verify" data-id="${t.id}">Verify</button>`
+    : `<button class="btn sm task-verify-btn" data-act="start" data-id="${t.id}">${t.verify_type === "timer" ? "Start & Verify" : "Verify"}</button>`;
+  return `<div class="task-action-pair">${open}${verify}</div>`;
 }
 
 function rowHTML(t) {
@@ -63,7 +67,11 @@ export default {
 
     el.innerHTML = `
       <section class="page">
-        ${pageTop("Task", "Complete tasks to earn rewards")}
+        <div class="top task-page-top">
+          <button class="page-back">‹</button>
+          <div class="top-copy"><h1>Task</h1><p>Complete tasks to earn rewards</p></div>
+          <button class="btn task-create-campaign" id="create-campaign-top">＋ Create Campaign</button>
+        </div>
         <div class="body">
           <div class="tabs" id="phase-tabs"></div>
           <div id="phase-banner"></div>
@@ -73,6 +81,8 @@ export default {
     const list = el.querySelector("#list");
     const tabsBox = el.querySelector("#phase-tabs");
     const banner = el.querySelector("#phase-banner");
+    const createCampaignTop = el.querySelector("#create-campaign-top");
+    if (createCampaignTop) createCampaignTop.onclick = () => { tap(); go("campaign"); };
 
     const drawTabs = () => {
       tabsBox.innerHTML = PHASES.map((p) => {

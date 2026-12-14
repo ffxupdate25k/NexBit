@@ -111,12 +111,19 @@ export default {
 
 function bottom(active){
   const n=(id,label,ic)=>`<button data-go="${id}" class="${active===id?"on":""}">${icon(ic)}<span>${label}</span></button>`;
-  return `<nav class="bottom">${n("home","Home","home")}${n("task","Tasks","task")}${n("invite","Friends","invite")}${n("wallet","Wallet","wallet")}${n("profile","Profile","profile")}</nav>`;
+  return `<nav class="bottom nb-bottom">
+    ${n("home","Home","home")}
+    ${n("leaderboard","Stats","leaderboard")}
+    <button class="nb-bottom-bonus" data-go="home" aria-label="Daily Bonus">🎁</button>
+    ${n("wallet","Wallet","wallet")}
+    ${n("profile","Profile","profile")}
+  </nav>`;
 }
 
 function icon(name){
   const paths={
     home:'<svg class="icon" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-5h5v5"/></svg>',
+    leaderboard:'<svg class="icon" viewBox="0 0 24 24"><path d="M8 20V9h3v11M13 20V4h3v16M3 20v-6h3v6M3 20h18"/></svg>',
     task:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8 12 2.5 2.5L16 9"/></svg>',
     invite:'<svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.3-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><path d="M17 8v6M14 11h6"/></svg>',
     wallet:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 7.5h15a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12"/><path d="M16 13h5"/></svg>',
