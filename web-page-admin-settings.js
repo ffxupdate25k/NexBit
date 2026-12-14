@@ -10,6 +10,8 @@ export default{async render(el){
     <label>Conversion rate (BNB per 1,000 NXB)</label><input id="bnbrate" type="number" min="0.0000000001" step="0.0000000001" value="${s.bnb_per_1000_nxb}"><label>Daily check-in reward (NXB)</label><input id="checkinreward" type="number" min="0" step="1" value="${s.daily_checkin_reward}">
     <label>Minimum conversion (NXB)</label><input id="minconv" type="number" value="${s.min_conversion_gpx}">
     <label>Referral reward (NXB)</label><input id="ref" type="number" value="${s.referral_reward}">
+    <label class="check"><input id="withdrawals-enabled" type="checkbox" ${s.withdrawals_enabled!==false?"checked":""}> Enable user withdrawals</label>
+    <p class="hint">Turn OFF to temporarily stop all new withdrawal requests. Existing pending withdrawals are not cancelled.</p>
     <label>Maximum withdrawals per day</label><input id="wdlimit" type="number" value="${s.withdrawals_per_day}">
     <label>Minimum withdrawal (BNB)</label><input id="minwd" type="number" step="0.00000001" value="${s.min_withdraw}">
     <label>Maximum withdrawal (BNB, 0 = no limit)</label><input id="maxwd" type="number" step="0.00000001" value="${s.max_withdraw}">
@@ -127,6 +129,7 @@ export default{async render(el){
         min_conversion_gpx:el.querySelector("#minconv").value,
         referral_reward:el.querySelector("#ref").value,
         referral_reward_message:el.querySelector("#refmsg").value,
+        withdrawals_enabled:el.querySelector("#withdrawals-enabled").checked,
         withdrawals_per_day:el.querySelector("#wdlimit").value,
         min_withdraw:el.querySelector("#minwd").value,
         max_withdraw:el.querySelector("#maxwd").value,

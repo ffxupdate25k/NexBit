@@ -28,7 +28,7 @@ router.get('/me', wrap(async (req,res)=>{
   const referrals=Number(ref.rows[0].n); const level=Math.max(0, Number(req.user.level_override ?? Math.floor(referrals/100))); const next=(level+1)*100;
   const wallet=req.user.gpx_wallet_address || await svc.ensureGpxWallet(req.user.id);
   const ads=await svc.adStatus(req.user.id);const checked=await pool.query('SELECT 1 FROM daily_checkins WHERE user_id=$1 AND checkin_date=CURRENT_DATE',[req.user.id]);
-  res.json({id:req.user.id,name:svc.displayName(req.user),first_name:req.user.first_name,username:req.user.username,balance:Number(req.user.balance),usdt_balance:Number(req.user.usdt_balance||0),bnb_balance:Number(req.user.bnb_balance||0),bnb_per_1000_nxb:s.bnb_per_1000_nxb,daily_checkin_reward:s.daily_checkin_reward,checked_in_today:!!checked.rowCount,min_conversion_gpx:s.min_conversion_gpx,referrals,is_admin:req.isAdmin,created_at:req.user.created_at,referral_link:`https://t.me/${state.bot.username}?startapp=ref${req.user.id}`,wallet_address:req.user.wallet_address||null,gpx_wallet_address:wallet,notifications_enabled:req.user.notifications_enabled!==false,level,level_progress:level>=10?100:(referrals%100),next_level_referrals:next,total_earned:Number(total.rows[0].n),tasks_completed:Number(tasks.rows[0].n),auto_payout:!!(s.payout_api_key&&s.payout_api_url),withdrawal_approval_required:s.withdrawal_approval_required!==false,referral_reward:s.referral_reward,min_withdraw:s.min_withdraw,max_withdraw:s.max_withdraw,withdrawals_per_day:s.withdrawals_per_day,ad_status:ads,automatic_ads_enabled:s.automatic_ads_enabled,support_telegram_link:s.support_telegram_link||''});
+  res.json({id:req.user.id,name:svc.displayName(req.user),first_name:req.user.first_name,username:req.user.username,balance:Number(req.user.balance),usdt_balance:Number(req.user.usdt_balance||0),bnb_balance:Number(req.user.bnb_balance||0),bnb_per_1000_nxb:s.bnb_per_1000_nxb,daily_checkin_reward:s.daily_checkin_reward,checked_in_today:!!checked.rowCount,min_conversion_gpx:s.min_conversion_gpx,referrals,is_admin:req.isAdmin,created_at:req.user.created_at,referral_link:`https://t.me/${state.bot.username}?startapp=ref${req.user.id}`,wallet_address:req.user.wallet_address||null,gpx_wallet_address:wallet,notifications_enabled:req.user.notifications_enabled!==false,level,level_progress:level>=10?100:(referrals%100),next_level_referrals:next,total_earned:Number(total.rows[0].n),tasks_completed:Number(tasks.rows[0].n),auto_payout:!!(s.payout_api_key&&s.payout_api_url),withdrawal_approval_required:s.withdrawal_approval_required!==false,referral_reward:s.referral_reward,min_withdraw:s.min_withdraw,max_withdraw:s.max_withdraw,withdrawals_per_day:s.withdrawals_per_day,ad_status:ads,automatic_ads_enabled:s.automatic_ads_enabled,withdrawals_enabled:s.withdrawals_enabled,support_telegram_link:s.support_telegram_link||''});
 }));
 
 // Campaign Points wallet and OxaPay top-ups.
@@ -92,6 +92,19 @@ router.post('/campaign-points/tasks',wrap(async(req,res)=>{
    const privateId=String(b.chat_id||'').trim();
    if(privateId){if(!/^-?\d+$/.test(privateId))throw new HttpError(400,'Private channel ID must be numeric.');chatId=privateId;}
    else {const m=url.match(/^https:\/\/(?:www\.)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{4,})\/?$/i);if(!m)throw new HttpError(400,'For Telegram auto-verification, use a public channel/group link or provide its numeric private channel ID.');chatId='@'+m[1];}
+   // Do not accept paid orders for auto-verification unless Telegram confirms
+   // the bot can actually inspect membership in the target chat.
+   try {
+     const chat = await tgApi.getChat(chatId);
+     if (!['channel','supergroup','group'].includes(chat.type)) throw new Error('The Telegram target is not a supported group or channel.');
+     if (!state.bot.id) throw new Error('The NexBit bot identity is unavailable.');
+     const botMember = await tgApi.getChatMember(chat.id, state.bot.id);
+     if (!['creator','administrator'].includes(botMember.status)) throw new Error('The bot is not an administrator in this chat.');
+     chatId = String(chat.id);
+   } catch (e) {
+     console.warn('Campaign auto-verification preflight failed:', e.message);
+     throw new HttpError(400, 'Auto-verification is not available for this group/channel. Make NexBit bot an administrator, check the public link or private chat ID, then try again. No Campaign Points were deducted.');
+   }
    verify='auto';
  }
  const cost=users*10;const client=await pool.connect();let taskId;
@@ -304,6 +317,8 @@ router.get('/withdrawals/:id/status', wrap(async (req, res) => {
 }));
 
 router.post('/withdrawals', wrap(async (req, res) => {
+  const settings = await getSettings();
+  if (settings.withdrawals_enabled === false) throw new HttpError(403, 'Withdrawals are temporarily disabled by the admin. Please try again later.');
   const b = req.body || {};
   const security = b.security || {};
   if (security.type === 'biometric') await svc.verifyBiometric(req.user.id, security.token);

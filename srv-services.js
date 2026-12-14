@@ -409,6 +409,7 @@ const autoPayoutReady = (s) =>
 
 async function createWithdrawal(user, amountIn) {
   const s = await getSettings();
+  if (s.withdrawals_enabled === false) throw new HttpError(403, 'Withdrawals are temporarily disabled by the admin. Please try again later.');
   const address = user.wallet_address;
   if (!address) throw new HttpError(400, 'Connect your BNB BEP20 payout wallet first.');
   const amount = Math.round(Number(amountIn) * 1e10) / 1e10;
