@@ -906,7 +906,9 @@ body{color:var(--nex-copy)}
 /* ===== NexBit blue theme: consistent task actions and shared navigation ===== */
 .task-page-top{display:flex;align-items:center;gap:10px}
 .task-page-top .top-copy{min-width:0;flex:1}
-.task-page-top .task-create-campaign{flex:0 0 auto;white-space:nowrap;padding:10px 12px;font-size:12px;background:linear-gradient(110deg,#1264d7,#168fff 58%,#16c8dc)!important;color:#031326!important;border:1px solid #8bdcff!important;box-shadow:0 0 9px rgba(35,139,255,.68),0 0 20px rgba(21,177,240,.3),inset 0 1px #ffffff88!important}
+.task-page-top .task-create-campaign{flex:0 0 auto;white-space:nowrap;padding:7px 9px;font-size:10px;line-height:1.15;max-width:116px;min-width:0;background:linear-gradient(110deg,#a80e27,#ed2948 58%,#ff5367)!important;color:#fff!important;border:1px solid #ff9aaa!important;border-radius:11px!important;box-shadow:0 0 8px rgba(255,40,75,.58),0 0 16px rgba(225,24,65,.3),inset 0 1px #ffffff88!important}
+.task-page-top .top-copy{flex:1 1 0;min-width:0}
+.task-page-top .top-copy h1,.task-page-top .top-copy p{overflow:hidden;text-overflow:ellipsis}
 .task-action-pair{display:flex;align-items:center;gap:9px;width:100%}
 .task-action-pair .task-open-btn,.task-action-pair .task-verify-btn{flex:1;min-width:0;justify-content:center}
 .task-action-pair .task-open-btn{background:linear-gradient(145deg,#102b4b,#071525)!important;color:#8ed7ff!important;border:1px solid #398fd1!important;box-shadow:0 0 8px rgba(35,139,255,.28),inset 0 1px rgba(255,255,255,.12)!important}

@@ -113,7 +113,7 @@ export async function startInAppInterstitial() {
       inAppSettings: {
         frequency: 5,
         capping: 1,
-        interval: 600,
+        interval: 300,
         timeout: 5,
         everyPage: false
       }
