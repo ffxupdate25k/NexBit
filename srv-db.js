@@ -202,6 +202,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS biometric_token_hash TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS ads_watch_date DATE;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS ads_watched_today INT NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS last_withdrawal_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS bot_welcome_sent_at TIMESTAMPTZ;
 CREATE UNIQUE INDEX IF NOT EXISTS users_gpx_wallet_uniq ON users(lower(gpx_wallet_address)) WHERE gpx_wallet_address IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS users_wallet_uniq ON users (lower(wallet_address)) WHERE wallet_address IS NOT NULL;
 

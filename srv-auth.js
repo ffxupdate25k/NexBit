@@ -5,7 +5,7 @@ const svc = require('./srv-services');
 const { HttpError, wrap } = require('./srv-errors');
 
 const parseRef = (p) => {
-  const m = /^ref_(\d{1,15})$/.exec(p || '');
+  const m = /^ref_?(\d{1,15})$/.exec(p || '');
   return m ? Number(m[1]) : null;
 };
 

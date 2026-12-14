@@ -91,14 +91,16 @@ export function openAny(url) {
   return true;
 }
 
-// Lets the bot message the user (needed for referral and task notifications). Asked once.
+// Request permission to send bot messages. Telegram reports the grant to the bot
+// as a message.write_access_allowed service update.
 export function askWriteAccess() {
-  try {
-    if (getUser().allows_write_to_pm || !tg.requestWriteAccess) return;
-    if (localStorage.getItem("gpx_write_asked")) return;
-    localStorage.setItem("gpx_write_asked", "1");
-    tg.requestWriteAccess();
-  } catch (e) { /* not supported */ }
+  return new Promise((resolve) => {
+    try {
+      if (getUser().allows_write_to_pm) return resolve(true);
+      if (!tg || typeof tg.requestWriteAccess !== "function") return resolve(false);
+      tg.requestWriteAccess((granted) => resolve(!!granted));
+    } catch (e) { resolve(false); }
+  });
 }
 
 export const backButton = {

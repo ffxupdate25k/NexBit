@@ -20,10 +20,11 @@ export default {
       el.innerHTML = `
         <section class="page gate-advanced">
           <div class="gate-hero gate-hero-pro">
-            <div class="gate-orb">${icons.lock}</div>
-            <span class="gate-kicker">NXB NETWORK</span>
-            <h1>Unlock your account</h1>
-            <p>Join the required communities below. Once all are joined, this updates automatically — or tap verify to check right away.</p>
+            <div class="gate-people-icon" aria-hidden="true">
+              <span><i></i></span><span class="center"><i></i></span><span><i></i></span>
+            </div>
+            <h1>Join our channels</h1>
+            <p>Join all channels below to unlock tasks, ads and withdrawals.</p>
             <div class="gate-progress">
               <div class="gate-progress-top">
                 <b>${joined}/${total} joined</b>
@@ -37,7 +38,9 @@ export default {
             <div class="gate-list">
               ${channels.map((c, index) => `
                 <div class="gate-channel ${c.joined ? "is-joined" : ""} ${c.error ? "has-error" : ""}">
-                  <div class="gate-channel-icon">${c.joined ? "✓" : "✦"}</div>
+                  <div class="gate-channel-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#28a9e8"/><path d="M35.7 13.7 31.9 34c-.3 1.4-1.1 1.7-2.2 1.1l-6.1-4.5-2.9 2.8c-.3.3-.6.6-1.2.6l.4-6.2 11.3-10.2c.5-.4-.1-.7-.7-.3L16.6 26l-6-1.9c-1.3-.4-1.3-1.3.3-1.9l23.4-9c1.1-.4 2 .3 1.4 2.5Z" fill="#fff"/></svg>
+                  </div>
                   <div class="gate-channel-main">
                     <div class="gate-channel-title">
                       <b>${esc(c.title || "Required channel")}</b>
@@ -62,7 +65,7 @@ export default {
               <div class="gate-tip" id="gate-live-note">Join every channel above. We'll check automatically as soon as you come back — no need to tap anything.</div>`}
 
             <button class="btn gate-verify-btn" id="verify" ${total === 0 ? "" : ""}>
-              ${allJoined ? "Continue to NexBit" : "I've joined — Verify"}
+              ${allJoined ? "Continue" : "Verify"}
             </button>
           </div>
         </section>`;

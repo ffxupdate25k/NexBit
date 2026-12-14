@@ -1,4 +1,4 @@
-import { isTelegram, initTelegram, backButton, tap } from "./web-telegram.js";
+import { isTelegram, initTelegram, backButton, tap, tg, askWriteAccess } from "./web-telegram.js";
 import { api } from "./web-api.js";
 import { esc } from "./web-utils.js";
 import gate from "./web-page-gate.js";
@@ -20,7 +20,12 @@ import admin from "./web-page-admin.js"; import {startInAppInterstitial} from ".
 const routes={home:dashboard,profile,invite,convert,onchain,wallet,task,leaderboard,promo,withdrawal,history,support,watchads,admin,campaign};
 if(!isTelegram()){document.getElementById("blocked").hidden=false;document.getElementById("boot-loader")?.remove();document.getElementById("route-loader")?.remove();} else boot();
 async function boot(){
- initTelegram(); const app=document.getElementById("app"); app.hidden=false;
+ initTelegram();
+ // Referral deep links open the Mini App directly. Ask Telegram for PM permission
+ // immediately; the bot sends the welcome message after write_access_allowed arrives.
+ const launchParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+ if (/^ref_?\d{1,15}$/.test(launchParam)) askWriteAccess();
+ const app=document.getElementById("app"); app.hidden=false;
  const bootLoader=document.getElementById("boot-loader"), routeLoader=document.getElementById("route-loader");
  const hideBoot=()=>{if(bootLoader){bootLoader.classList.add("hide");setTimeout(()=>bootLoader.remove(),300);}};
  const showRoute=()=>{if(routeLoader){routeLoader.classList.add("show");}};
