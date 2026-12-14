@@ -136,7 +136,7 @@ export default {
 
           <div id="timer-box">
             <label for="f-url">Link users open</label>
-            <input id="f-url" type="url" placeholder="https://t.me/yourchannel" value="${esc(v.url)}">
+            <input id="f-url" type="url" placeholder="@username or https://t.me/username" value="${esc(v.url)}">
             <label for="f-secs">Countdown (seconds)</label>
             <input id="f-secs" type="number" inputmode="numeric" min="3" max="86400" value="${esc(v.timer_seconds || 10)}">
             <p class="hint">The reward is credited automatically once this many seconds pass after the user taps Start.</p>
@@ -159,7 +159,8 @@ export default {
       // the server always recomputes the real category on save.
       const previewCategory = () => {
         if (type.value === "auto") return "📡 Telegram";
-        const url = (el.querySelector("#f-url")?.value || "").trim();
+        let url = (el.querySelector("#f-url")?.value || "").trim();
+        if (/^@?[A-Za-z0-9_]{5,32}$/.test(url)) url = "https://t.me/" + url.replace(/^@/, "");
         const m = url.match(/^https?:\/\/(?:www\.)?(?:t|telegram)\.me\/([^/?#]+)/i);
         if (!m) return url ? "🔗 External Link" : "-";
         const seg = m[1];

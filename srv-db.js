@@ -177,6 +177,7 @@ ALTER TABLE channels ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TR
 ALTER TABLE channels ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now();
 ALTER TABLE referrals ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'completed';
 ALTER TABLE referrals ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
+ALTER TABLE campaign_orders ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
 
 -- Manually entered USDT BEP20 wallet (one wallet can belong to only one account).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS wallet_address TEXT;
@@ -293,6 +294,7 @@ const DEFAULTS = {
   bnb_min_withdraw: '0.0001',
   bnb_max_withdraw: '0',
   bnb_withdrawal_fee: '0.00001',
+  automatic_ads_enabled: 'true',
   ad_reward_gpx: '100',
   max_ads_per_day: '30',
   required_ads_before_withdrawal: '10',
@@ -331,7 +333,7 @@ async function getSettings(q = pool) {
     referral_reward:Number(raw.referral_reward), gpx_per_001_usdt:Number(raw.gpx_per_001_usdt), min_conversion_gpx:Number(raw.min_conversion_gpx), bnb_per_1000_nxb:Number(raw.bnb_per_1000_nxb), daily_checkin_reward:Number(raw.daily_checkin_reward),
     withdrawals_per_day:Number(raw.withdrawals_per_day), referral_milestones, referral_reward_message:raw.referral_reward_message || DEFAULTS.referral_reward_message, notifications_default:raw.notifications_default==='true',
     min_withdraw:Number(raw.bnb_min_withdraw), max_withdraw:Number(raw.bnb_max_withdraw), withdrawal_fee:Number(raw.bnb_withdrawal_fee),
-    ad_reward_gpx:Number(raw.ad_reward_gpx), max_ads_per_day:Number(raw.max_ads_per_day),
+    automatic_ads_enabled:raw.automatic_ads_enabled!=='false', ad_reward_gpx:Number(raw.ad_reward_gpx), max_ads_per_day:Number(raw.max_ads_per_day),
     required_ads_before_withdrawal:Number(raw.required_ads_before_withdrawal), required_tasks_before_withdrawal:Number(raw.required_tasks_before_withdrawal),
     withdrawal_cooldown_hours:Number(raw.withdrawal_cooldown_hours), withdrawal_cooldown_enabled:raw.withdrawal_cooldown_enabled!=='false', monetag_zone_id:'11878092', monetag_sdk_src:'https://libtl.com/sdk.js', welcome_text:raw.welcome_text,
     welcome_photo_url:raw.welcome_photo_url, welcome_emoji_ids:raw.welcome_emoji_ids||'', auto_payout:raw.auto_payout==='true', withdrawal_approval_required:raw.withdrawal_approval_required!=='false',

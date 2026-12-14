@@ -34,6 +34,8 @@ export default{async render(el){
     <b>Monetag Rewards</b>
     <p class="hint">Users receive the NXB reward only after the Monetag rewarded ad Promise completes.</p>
     <p class="hint">Monetag is built into this version (Zone 11878092). The SDK URL is fixed in the app and is not editable here.</p>
+    <label class="check"><input id="auto-ads" type="checkbox" ${s.automatic_ads_enabled!==false?"checked":""}> Enable automatic interstitial ads</label>
+    <p class="hint">OFF stops automatic ads from appearing when users open NexBit. Rewarded ads on the Watch Ads page remain available.</p>
     <label>NXB reward per completed ad</label><input id="adreward" type="number" min="0" step="1" value="${s.ad_reward_gpx}">
     <label>Maximum ads per user per day</label><input id="admax" type="number" min="0" step="1" value="${s.max_ads_per_day}">
     <label>Ads required before withdrawal</label><input id="adreq" type="number" min="0" step="1" value="${s.required_ads_before_withdrawal}">
@@ -129,6 +131,7 @@ export default{async render(el){
         min_withdraw:el.querySelector("#minwd").value,
         max_withdraw:el.querySelector("#maxwd").value,
         withdrawal_fee:el.querySelector("#wdf").value,
+        automatic_ads_enabled:el.querySelector("#auto-ads").checked,
         ad_reward_gpx:el.querySelector("#adreward").value,
         max_ads_per_day:el.querySelector("#admax").value,
         required_ads_before_withdrawal:el.querySelector("#adreq").value,

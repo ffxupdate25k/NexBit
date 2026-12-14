@@ -1,6 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
-const { pool, getSettings } = require('./srv-db');
+const { pool, getSettings, tx } = require('./srv-db');
 const { requireAuth, requireGate } = require('./srv-auth');
 const svc = require('./srv-services');
 const tgApi = require('./srv-telegram');
@@ -28,7 +28,7 @@ router.get('/me', wrap(async (req,res)=>{
   const referrals=Number(ref.rows[0].n); const level=Math.max(0, Number(req.user.level_override ?? Math.floor(referrals/100))); const next=(level+1)*100;
   const wallet=req.user.gpx_wallet_address || await svc.ensureGpxWallet(req.user.id);
   const ads=await svc.adStatus(req.user.id);const checked=await pool.query('SELECT 1 FROM daily_checkins WHERE user_id=$1 AND checkin_date=CURRENT_DATE',[req.user.id]);
-  res.json({id:req.user.id,name:svc.displayName(req.user),first_name:req.user.first_name,username:req.user.username,balance:Number(req.user.balance),usdt_balance:Number(req.user.usdt_balance||0),bnb_balance:Number(req.user.bnb_balance||0),bnb_per_1000_nxb:s.bnb_per_1000_nxb,daily_checkin_reward:s.daily_checkin_reward,checked_in_today:!!checked.rowCount,min_conversion_gpx:s.min_conversion_gpx,referrals,is_admin:req.isAdmin,created_at:req.user.created_at,referral_link:`https://t.me/${state.bot.username}?startapp=ref${req.user.id}`,wallet_address:req.user.wallet_address||null,gpx_wallet_address:wallet,notifications_enabled:req.user.notifications_enabled!==false,level,level_progress:level>=10?100:(referrals%100),next_level_referrals:next,total_earned:Number(total.rows[0].n),tasks_completed:Number(tasks.rows[0].n),auto_payout:!!(s.payout_api_key&&s.payout_api_url),withdrawal_approval_required:s.withdrawal_approval_required!==false,referral_reward:s.referral_reward,min_withdraw:s.min_withdraw,max_withdraw:s.max_withdraw,withdrawals_per_day:s.withdrawals_per_day,ad_status:ads,support_telegram_link:s.support_telegram_link||''});
+  res.json({id:req.user.id,name:svc.displayName(req.user),first_name:req.user.first_name,username:req.user.username,balance:Number(req.user.balance),usdt_balance:Number(req.user.usdt_balance||0),bnb_balance:Number(req.user.bnb_balance||0),bnb_per_1000_nxb:s.bnb_per_1000_nxb,daily_checkin_reward:s.daily_checkin_reward,checked_in_today:!!checked.rowCount,min_conversion_gpx:s.min_conversion_gpx,referrals,is_admin:req.isAdmin,created_at:req.user.created_at,referral_link:`https://t.me/${state.bot.username}?startapp=ref${req.user.id}`,wallet_address:req.user.wallet_address||null,gpx_wallet_address:wallet,notifications_enabled:req.user.notifications_enabled!==false,level,level_progress:level>=10?100:(referrals%100),next_level_referrals:next,total_earned:Number(total.rows[0].n),tasks_completed:Number(tasks.rows[0].n),auto_payout:!!(s.payout_api_key&&s.payout_api_url),withdrawal_approval_required:s.withdrawal_approval_required!==false,referral_reward:s.referral_reward,min_withdraw:s.min_withdraw,max_withdraw:s.max_withdraw,withdrawals_per_day:s.withdrawals_per_day,ad_status:ads,automatic_ads_enabled:s.automatic_ads_enabled,support_telegram_link:s.support_telegram_link||''});
 }));
 
 // Campaign Points wallet and OxaPay top-ups.
@@ -52,10 +52,31 @@ router.post('/campaign-points/topup', wrap(async(req,res)=>{
  let safePaymentUrl='';
  try { const parsed=new URL(paymentUrl); if(parsed.protocol==='https:') safePaymentUrl=parsed.toString(); } catch (_) {}
  if(!r.ok||Number(data.status)!==200||!safePaymentUrl||!d.track_id) throw new HttpError(502,data.message||data.error||'OxaPay could not create the invoice.');
- await pool.query('INSERT INTO campaign_orders(user_id,order_id,track_id,points,amount_usd,payment_url) VALUES($1,$2,$3,$4,$5,$6)',[req.user.id,orderId,String(d.track_id),points,amount,safePaymentUrl]);
+ await pool.query("INSERT INTO campaign_orders(user_id,order_id,track_id,points,amount_usd,payment_url,expires_at) VALUES($1,$2,$3,$4,$5,$6,now()+interval '30 minutes')",[req.user.id,orderId,String(d.track_id),points,amount,safePaymentUrl]);
  res.json({order_id:orderId,track_id:String(d.track_id),points,amount_usd:amount,payment_url:safePaymentUrl});
 }));
-router.get('/campaign-points/orders',wrap(async(req,res)=>{const {rows}=await pool.query('SELECT order_id,points,amount_usd,status,payment_url,created_at FROM campaign_orders WHERE user_id=$1 ORDER BY id DESC LIMIT 20',[req.user.id]);res.json(rows);}));
+router.get('/campaign-points/orders',wrap(async(req,res)=>{const {rows}=await pool.query('SELECT order_id,points,amount_usd,status,payment_url,created_at,expires_at FROM campaign_orders WHERE user_id=$1 ORDER BY id DESC LIMIT 20',[req.user.id]);res.json(rows);}));
+router.post('/campaign-points/orders/:orderId/verify',wrap(async(req,res)=>{
+ const s=await getSettings(); if(!s.oxapay_api_key) throw new HttpError(503,'OxaPay is not configured.');
+ const q=await pool.query('SELECT * FROM campaign_orders WHERE order_id=$1 AND user_id=$2',[String(req.params.orderId),req.user.id]);
+ if(!q.rowCount) throw new HttpError(404,'Invoice not found.');
+ let order=q.rows[0]; if(order.status==='paid'||order.status==='expired') return res.json({status:order.status,points:order.points});
+ let status='';
+ try {
+   const r=await fetch('https://api.oxapay.com/v1/payment/'+encodeURIComponent(String(order.track_id)),{method:'GET',headers:{merchant_api_key:s.oxapay_api_key,'Content-Type':'application/json'},signal:AbortSignal.timeout(12000)});
+   const data=await r.json().catch(()=>({})); status=String(data.data?.status||data.status_text||'').toLowerCase();
+   if(!r.ok||Number(data.status)!==200) throw new Error(data.message||'Unable to check invoice status.');
+ } catch(e) { if(e instanceof HttpError) throw e; throw new HttpError(502,'Could not verify with OxaPay. Please try again.'); }
+ if(status==='paid'||status==='manual_accept') {
+   await tx(async(c)=>{const lock=await c.query('SELECT * FROM campaign_orders WHERE id=$1 FOR UPDATE',[order.id]);if(lock.rows[0].status!=='paid'){await c.query("UPDATE campaign_orders SET status='paid',paid_at=now() WHERE id=$1",[order.id]);await c.query('UPDATE users SET campaign_points=campaign_points+$1 WHERE id=$2',[order.points,order.user_id]);await c.query("INSERT INTO transactions(user_id,amount,type,title,status) VALUES($1,$2,'campaign_topup',$3,'completed')",[order.user_id,order.points,`Campaign Points top-up (${order.order_id})`]);}});
+   return res.json({status:'paid',points:order.points});
+ }
+ if(status==='expired'||status==='underpaid'||(order.expires_at&&new Date(order.expires_at).getTime()<=Date.now())) {
+   await pool.query("UPDATE campaign_orders SET status='expired' WHERE id=$1 AND status<>'paid'",[order.id]);
+   return res.json({status:'expired',points:order.points});
+ }
+ return res.json({status:status||'pending',points:order.points});
+}));
 router.post('/campaign-points/transfer',wrap(async(req,res)=>{
  const b=req.body||{},toId=String(b.user_id||'').trim(),points=Math.floor(Number(b.points));
  if(!/^\d{1,20}$/.test(toId)||!Number.isSafeInteger(points)||points<1) throw new HttpError(400,'Enter a valid recipient Telegram ID and points amount.');
@@ -63,9 +84,9 @@ router.post('/campaign-points/transfer',wrap(async(req,res)=>{
  const client=await pool.connect();try{await client.query('BEGIN');const recipient=await client.query('SELECT id FROM users WHERE id=$1 AND banned=false',[toId]);if(!recipient.rowCount)throw new HttpError(404,'Recipient account not found.');const debit=await client.query('UPDATE users SET campaign_points=campaign_points-$1 WHERE id=$2 AND campaign_points >= $1 RETURNING campaign_points',[points,req.user.id]);if(!debit.rowCount)throw new HttpError(400,'Insufficient Campaign Points.');await client.query('UPDATE users SET campaign_points=campaign_points+$1 WHERE id=$2',[points,toId]);await client.query('INSERT INTO campaign_point_transfers(from_user_id,to_user_id,points) VALUES($1,$2,$3)',[req.user.id,toId,points]);await client.query('COMMIT');res.json({ok:true,balance:Number(debit.rows[0].campaign_points)});}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
 }));
 router.post('/campaign-points/tasks',wrap(async(req,res)=>{
- const b=req.body||{},title=String(b.title||'').trim().slice(0,100),url=String(b.url||'').trim().slice(0,500),type=String(b.task_type||'');const users=Math.floor(Number(b.users));
+ const b=req.body||{},title=String(b.title||'').trim().slice(0,100),rawUrl=String(b.url||'').trim().slice(0,500),url=/^@?[A-Za-z0-9_]{5,32}$/.test(rawUrl)?'https://t.me/'+rawUrl.replace(/^@/,''):rawUrl,type=String(b.task_type||'');const users=Math.floor(Number(b.users));
  if(!title||!url||!['external','telegram','telegram_bot'].includes(type)||!Number.isSafeInteger(users)||users<1||users>100000)throw new HttpError(400,'Complete all task details correctly.');
- if(!/^https:\/\//i.test(url))throw new HttpError(400,'Task link must start with https://');
+ if(!/^https:\/\//i.test(url))throw new HttpError(400,'Enter a valid https:// link or Telegram username.');
  let verify='timer',chatId='';
  if(type==='telegram'){
    const privateId=String(b.chat_id||'').trim();

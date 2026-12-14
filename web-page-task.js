@@ -21,13 +21,21 @@ function stopTimer(id) {
   if (t) { clearInterval(t); timers.delete(id); }
 }
 
+function taskOpenUrl(value) {
+  const raw=String(value||'').trim();
+  if (/^@?[A-Za-z0-9_]{5,32}$/.test(raw)) return 'https://t.me/'+raw.replace(/^@/,'');
+  if (/^(t\.me|telegram\.me)\//i.test(raw)) return 'https://'+raw;
+  return raw;
+}
+
 function actionsHTML(t) {
   if (t.status === "done") return `<span class="badge b-ok">Done</span>`;
   if (t.status === "pending") {
     if (t.verify_type === "timer") return `<span class="badge b-pend" id="cd-${t.id}">Claiming in ${t.remaining_seconds}s…</span>`;
     return `<span class="badge b-pend">In review</span>`;
   }
-  const open = t.url
+  const openUrl = taskOpenUrl(t.url);
+  const open = openUrl
     ? `<button class="btn sm ghost task-open-btn" data-act="open" data-id="${t.id}">Open Link ↗</button>`
     : `<button class="btn sm ghost task-open-btn" data-act="open" data-id="${t.id}" disabled>Open Link</button>`;
   const verify = t.verify_type === "auto"
@@ -189,7 +197,7 @@ export default {
       if (!task) return;
       tap();
       try {
-        if (btn.dataset.act === "open") return openAny(task.url);
+        if (btn.dataset.act === "open") { const target=taskOpenUrl(task.url); if(!openAny(target)) notify('Unable to open this task link.'); return; }
 
         if (btn.dataset.act === "verify") {
           btn.disabled = true;
@@ -204,7 +212,7 @@ export default {
 
         if (btn.dataset.act === "start") {
           btn.disabled = true;
-          if (task.url) openAny(task.url);
+          if (task.url) openAny(taskOpenUrl(task.url));
           const r = await api.startTask(id);
           task.status = "pending";
           task.remaining_seconds = r.remaining_seconds;
