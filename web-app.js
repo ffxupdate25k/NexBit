@@ -27,7 +27,13 @@ async function boot(){
  if (/^ref_?\d{1,15}$/.test(launchParam)) askWriteAccess();
  const app=document.getElementById("app"); app.hidden=false;
  const bootLoader=document.getElementById("boot-loader"), routeLoader=document.getElementById("route-loader");
- const hideBoot=()=>{if(bootLoader){bootLoader.classList.add("hide");setTimeout(()=>bootLoader.remove(),300);}};
+ const bootPercent=document.getElementById("boot-percent"), bootFill=document.getElementById("boot-progress-fill");
+ let bootValue=1;
+ const paintBootProgress=()=>{if(bootPercent)bootPercent.textContent=bootValue+"%";if(bootFill)bootFill.style.width=bootValue+"%";};
+ paintBootProgress();
+ // Start at 1%, steadily progress while the app initializes, and finish at 100% before hiding.
+ const bootProgressTimer=setInterval(()=>{if(bootValue<90){bootValue=Math.min(90,bootValue+(bootValue<25?3:bootValue<60?2:1));paintBootProgress();}},95);
+ const hideBoot=()=>{if(bootLoader){clearInterval(bootProgressTimer);bootValue=100;paintBootProgress();bootLoader.classList.add("is-complete");setTimeout(()=>{bootLoader.classList.add("hide");setTimeout(()=>bootLoader.remove(),300);},180);}};
  const showRoute=()=>{if(routeLoader){routeLoader.classList.add("show");}};
  const hideRoute=()=>{if(routeLoader){routeLoader.classList.remove("show");}};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
